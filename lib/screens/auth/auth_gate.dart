@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
+import '../../services/menu_service.dart';
 import '../agent/agent_home_screen.dart';
 import '../manager/manager_home_screen.dart';
 import '../student/student_home_screen.dart';
@@ -9,7 +10,13 @@ import 'login_screen.dart';
 
 class AuthGate extends StatefulWidget {
   final AuthService authService;
-  const AuthGate({super.key, required this.authService});
+  final MenuService menuService;
+
+  const AuthGate({
+    super.key,
+    required this.authService,
+    required this.menuService,
+  });
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -35,7 +42,11 @@ class _AuthGateState extends State<AuthGate> {
 
     switch (user.role) {
       case UserRole.student:
-        return StudentHomeScreen(user: user, onLogout: _logout);
+        return StudentHomeScreen(
+          user: user,
+          menuService: widget.menuService,
+          onLogout: _logout,
+        );
       case UserRole.manager:
         return ManagerHomeScreen(user: user, onLogout: _logout);
       case UserRole.agent:
