@@ -7,15 +7,17 @@ import '../agent/agent_home_screen.dart';
 import '../manager/manager_home_screen.dart';
 import '../student/student_home_screen.dart';
 import 'login_screen.dart';
+import '../../services/order_service.dart';
 
 class AuthGate extends StatefulWidget {
   final AuthService authService;
   final MenuService menuService;
-
+  final OrderService orderService;
   const AuthGate({
     super.key,
     required this.authService,
     required this.menuService,
+    required this.orderService,
   });
 
   @override
@@ -45,12 +47,21 @@ class _AuthGateState extends State<AuthGate> {
         return StudentHomeScreen(
           user: user,
           menuService: widget.menuService,
+          orderService: widget.orderService,
           onLogout: _logout,
         );
       case UserRole.manager:
-        return ManagerHomeScreen(user: user, onLogout: _logout);
+        return ManagerHomeScreen(
+          user: user,
+          menuService: widget.menuService,
+          onLogout: _logout,
+        );
       case UserRole.agent:
-        return AgentHomeScreen(user: user, onLogout: _logout);
+        return AgentHomeScreen(
+          user: user,
+          orderService: widget.orderService,
+          onLogout: _logout,
+        );
     }
   }
 }
