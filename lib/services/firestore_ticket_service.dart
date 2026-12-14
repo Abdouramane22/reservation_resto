@@ -128,8 +128,9 @@ class FirestoreTicketService implements TicketService {
   @override
   Stream<List<TicketModel>> validationsRecentes({int limite = 30}) {
     final uid = _auth.currentUser?.uid;
-    if (uid == null)
+    if (uid == null) {
       return Stream<List<TicketModel>>.error(AppException.unauthenticated());
+    }
     return mapStreamErrors(
       _tickets
           .where('scannePar', isEqualTo: uid)

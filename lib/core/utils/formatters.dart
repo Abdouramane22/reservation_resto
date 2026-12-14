@@ -1,4 +1,4 @@
-/// Formats d'affichage (français).
+// Formats d'affichage (français).
 
 String formatFcfa(int amount) {
   final negative = amount < 0;

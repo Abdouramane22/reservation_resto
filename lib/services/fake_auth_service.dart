@@ -37,8 +37,9 @@ class FakeAuthService implements AuthService {
     final cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.contains('@')) throw AppException.invalidEmail();
     if (motDePasse.length < 6) throw AppException.weakPassword();
-    if (backend.userByEmail(cleanEmail) != null)
+    if (backend.userByEmail(cleanEmail) != null) {
       throw AppException.emailAlreadyUsed();
+    }
     final user = UserModel(
       uid: 'u${DateTime.now().microsecondsSinceEpoch}',
       nom: nom.trim(),

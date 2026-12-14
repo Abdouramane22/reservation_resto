@@ -99,8 +99,9 @@ abstract final class WalletRules {
   static const maxRecharge = 100000;
 
   static void validateAmount(int montant) {
-    if (montant < 1 || montant > maxRecharge)
+    if (montant < 1 || montant > maxRecharge) {
       throw AppException.invalidAmount();
+    }
   }
 }
 

@@ -14,7 +14,6 @@ void main() {
         'role': 'inconnu',
       });
       expect(u.solde, 1500);
-      expect(u.solde is int, isTrue);
       expect(u.role, UserRole.student);
     });
 

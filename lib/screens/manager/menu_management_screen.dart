@@ -39,8 +39,9 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
     setState(() => _busy.add(m.id));
     try {
       await _menus.modifierMenu(m.id, _draftOf(m, actif: actif));
-      if (mounted)
+      if (mounted) {
         showSnack(context, actif ? 'Menu activé.' : 'Menu désactivé.');
+      }
     } catch (e) {
       if (mounted) showSnack(context, userMessage(e), error: true);
     } finally {

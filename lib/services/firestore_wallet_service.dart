@@ -65,11 +65,13 @@ class FirestoreWalletService implements WalletService {
       () => _db.runTransaction<RechargeResult>((tx) async {
         final snap = await tx.get(studentRef);
         final data = snap.data();
-        if (!snap.exists || data == null)
+        if (!snap.exists || data == null) {
           throw AppException.notFound('Étudiant');
+        }
         final student = UserModel.fromMap(snap.id, data);
-        if (student.role != UserRole.student)
+        if (student.role != UserRole.student) {
           throw AppException.notFound('Étudiant');
+        }
 
         final newSolde = student.solde + montant;
         // Le solde ne change jamais sans l'opération correspondante.

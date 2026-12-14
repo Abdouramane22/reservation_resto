@@ -1,5 +1,4 @@
 import 'package:abinci/core/errors/app_exception.dart';
-import 'package:abinci/models/menu_model.dart';
 import 'package:abinci/models/order_model.dart';
 import 'package:abinci/models/results.dart';
 import 'package:abinci/models/ticket_model.dart';

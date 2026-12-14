@@ -28,8 +28,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _handle(String raw) async {
-    if (_busy)
+    if (_busy) {
       return; // un seul résultat à la fois, même si la caméra redétecte
+    }
     setState(() => _busy = true);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

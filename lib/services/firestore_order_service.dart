@@ -55,15 +55,18 @@ class FirestoreOrderService implements OrderService {
         final orderSnap = await tx.get(orderRef);
 
         final userData = userSnap.data();
-        if (!userSnap.exists || userData == null)
+        if (!userSnap.exists || userData == null) {
           throw AppException.unauthenticated();
+        }
         final profile = UserModel.fromMap(uid, userData);
-        if (profile.role != UserRole.student)
+        if (profile.role != UserRole.student) {
           throw AppException.permissionDenied();
+        }
 
         final menuData = menuSnap.data();
-        if (!menuSnap.exists || menuData == null)
+        if (!menuSnap.exists || menuData == null) {
           throw AppException.menuUnavailable();
+        }
         final menu = MenuModel.fromMap(menuId, menuData);
 
         // 2. Contrôles métier (doublon, disponibilité, stock, solde).
@@ -138,8 +141,9 @@ class FirestoreOrderService implements OrderService {
   @override
   Stream<List<OrderModel>> historique() {
     final uid = _auth.currentUser?.uid;
-    if (uid == null)
+    if (uid == null) {
       return Stream<List<OrderModel>>.error(AppException.unauthenticated());
+    }
     return mapStreamErrors(
       _db
           .collection(FirestorePaths.commandes)
