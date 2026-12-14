@@ -53,10 +53,6 @@ jobs:
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed .
 
-      - name: Show formatter output on failure
-        if: failure()
-        run: dart format --output=show lib/screens/student/history_screen.dart
-
       - name: Analyze Flutter project
         run: flutter analyze
 

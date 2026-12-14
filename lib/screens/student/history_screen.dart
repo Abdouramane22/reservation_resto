@@ -17,9 +17,8 @@ class HistoryScreen extends StatelessWidget {
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   void _ouvrirTicket(BuildContext context, OrderModel c) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TicketScreen(commande: c)),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => TicketScreen(commande: c)));
   }
 
   @override
