@@ -5,7 +5,7 @@
   "description": "Tests des règles Firestore d'ABINCI (Firebase Emulator Suite) et outils d'administration.",
   "scripts": {
     "check:config": "node tools/check-config.mjs",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-abinci \"node --test rules-tests/\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-abinci \"node --test rules-tests/*.test.mjs\"",
     "emulators": "firebase emulators:start --project demo-abinci",
     "set-role": "node tools/set-role.mjs",
     "seed": "node tools/seed-emulator.mjs"
