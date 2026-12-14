@@ -255,10 +255,11 @@ describe('Commandes', () => {
   it('commande légitime : débit exact, stock −1, commande et ticket créés', async () => {
     const db = as('stu1');
     await assertSucceeds(placeOrder(db, 'stu1', MIDI, TOKEN_1));
-    const admin = await env.withSecurityRulesDisabled(async (ctx) => {
+    let admin;
+    await env.withSecurityRulesDisabled(async (ctx) => {
       const u = (await getDoc(doc(ctx.firestore(), 'users/stu1'))).data();
       const m = (await getDoc(doc(ctx.firestore(), `menus/${MIDI}`))).data();
-      return { solde: u.solde, stock: m.stockRestant };
+      admin = { solde: u.solde, stock: m.stockRestant };
     });
     if (admin.solde !== 4500 || admin.stock !== 9) throw new Error(`état final incohérent : ${JSON.stringify(admin)}`);
   });
@@ -363,7 +364,10 @@ describe('Recharges', () => {
 
   it('une recharge enregistrée est immuable', async () => {
     await recharge(as('mgr1'), 'mgr1', 'stu1', 1000);
-    const list = await env.withSecurityRulesDisabled(async (ctx) => getDocs(collection(ctx.firestore(), 'recharges')));
+    let list;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      list = await getDocs(collection(ctx.firestore(), 'recharges'));
+    });
     const ref = doc(as('mgr1'), `recharges/${list.docs[0].id}`);
     await assertFails(updateDoc(ref, { montant: 99999 }));
     await assertFails(deleteDoc(ref));
