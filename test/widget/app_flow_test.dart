@@ -88,6 +88,7 @@ void main() {
 
     // Gérant : tableau de bord avec les outils de gestion.
     await _login(tester, 'gerant@test.com');
+    await tester.scrollUntilVisible(find.text('Gestion des menus'), 400);
     expect(find.text('Gestion des menus'), findsOneWidget);
     await services.auth.deconnecter();
     await tester.pumpAndSettle();
