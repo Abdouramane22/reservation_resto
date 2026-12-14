@@ -125,7 +125,7 @@ service cloud.firestore {
           isManager()
           && validMenu(request.resource.data)
           && request.resource.data.dateKey == resource.data.dateKey
-          && request.resource.data.service == resource.data.service
+          && request.resource.data['service'] == resource.data['service']
           && request.resource.data.creePar == resource.data.creePar
         )
         || (isStudent() && isStockDecrement(menuId));
@@ -140,7 +140,7 @@ service cloud.firestore {
         && d.keys().hasAll(['dateKey', 'service', 'nomPlat', 'description', 'prix',
                             'stockInitial', 'stockRestant', 'actif', 'creePar', 'creeLe'])
         && isDateKey(d.dateKey)
-        && (d.service == 'midi' || d.service == 'soir')
+        && (d['service'] == 'midi' || d['service'] == 'soir')
         && d.nomPlat is string && d.nomPlat.size() > 0 && d.nomPlat.size() <= 80
         && d.description is string && d.description.size() <= 300
         && d.prix is int && d.prix >= 1 && d.prix <= 100000
@@ -198,7 +198,7 @@ service cloud.firestore {
         && menu.actif == true
         && d.prix == menu.prix
         && d.nomPlat == menu.nomPlat
-        && d.service == menu.service
+        && d['service'] == menu['service']
         && d.dateService == menu.dateKey
         && d.dateCommande == request.time
         && isUuidV4(d.ticketId)
@@ -259,7 +259,7 @@ service cloud.firestore {
         && getAfter(orderPath(d.commandeId)).data.ticketId == ticketId
         && getAfter(orderPath(d.commandeId)).data.studentId == uid()
         && getAfter(orderPath(d.commandeId)).data.nomPlat == d.nomPlat
-        && getAfter(orderPath(d.commandeId)).data.service == d.service
+        && getAfter(orderPath(d.commandeId)).data['service'] == d['service']
         && getAfter(orderPath(d.commandeId)).data.dateService == d.dateService
         && getAfter(orderPath(d.commandeId)).data.reference == d.reference;
     }
@@ -333,7 +333,7 @@ service cloud.firestore {
         && d.servis == 1
         && d.servisMidi >= 0 && d.servisSoir >= 0
         && d.servisMidi + d.servisSoir == 1
-        && d.servisMidi == (get(ticketPath(d.lastTicketId)).data.service == 'midi' ? 1 : 0)
+        && d.servisMidi == (get(ticketPath(d.lastTicketId)).data['service'] == 'midi' ? 1 : 0)
         && d.maj == request.time
         && statTicketLink(day, d.lastTicketId);
     }
@@ -345,9 +345,9 @@ service cloud.firestore {
         && d.dateKey == day
         && d.servis == o.servis + 1
         && d.servisMidi == o.servisMidi
-             + (get(ticketPath(d.lastTicketId)).data.service == 'midi' ? 1 : 0)
+             + (get(ticketPath(d.lastTicketId)).data['service'] == 'midi' ? 1 : 0)
         && d.servisSoir == o.servisSoir
-             + (get(ticketPath(d.lastTicketId)).data.service == 'soir' ? 1 : 0)
+             + (get(ticketPath(d.lastTicketId)).data['service'] == 'soir' ? 1 : 0)
         && d.servisMidi + d.servisSoir == d.servis
         && d.maj == request.time
         && statTicketLink(day, d.lastTicketId);
