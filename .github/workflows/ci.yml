@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, feat/logic]
+  push:
+    branches: [main, feat/logic]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Flutter, Firebase and Android validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+          cache-dependency-path: pubspec.lock
+
+      - name: Check Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+          flutter pub get
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze Flutter project
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      - name: Install Firebase test dependencies
+        working-directory: firebase
+        run: npm ci
+
+      - name: Verify Firebase configuration
+        working-directory: firebase
+        run: npm run check:config
+
+      - name: Run Firestore rules tests
+        working-directory: firebase
+        run: npm run test:rules
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: abinci-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check dependency lockfile is committed
+        run: git diff --exit-code -- pubspec.lock
+
+      - name: Upload resolved Dart lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abinci-pubspec-lock
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 14
