@@ -1,17 +1,79 @@
-# reservation_resto
+# ABINCI — Restaurant universitaire EMIG
 
-A new Flutter project.
+Application mobile Android (Flutter + Firebase) de commande de repas et de tickets QR
+pour le restaurant universitaire de l'EMIG (Niamey). Projet de Master 2 Génie Logiciel.
 
-## Getting Started
+> Supprime les tickets papier : l'étudiant consulte les menus, commande à l'avance avec
+> son solde virtuel (FCFA) et retire son repas grâce à un ticket QR personnel, validé une
+> seule fois par l'agent au comptoir.
 
-This project is a starting point for a Flutter application.
+| Rôle | Ce qu'il peut faire |
+|---|---|
+| **Étudiant** | s'inscrire / se connecter, voir les menus (jour, semaine), commander, obtenir un ticket QR, consulter son historique et son solde |
+| **Gérant** | créer / modifier / désactiver / supprimer des menus et stocks, rechercher les étudiants, recharger les soldes, consulter l'historique des recharges et les statistiques |
+| **Agent** | scanner un ticket QR, le valider (une seule fois), voir ses dernières validations |
 
-A few resources to get you started if this is your first Flutter project:
+Équipe : **Moussa Halido Abdouramane** (interfaces, maquettes Stitch) · **Moussa Ismael** (architecture,
+Firebase, sécurité, logique métier, tests).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Démarrage rapide
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Prérequis pour contribuer : Git et Node.js 22. Flutter et Dart ne sont pas requis sur le poste Linux ; les
+vérifications Flutter tournent dans GitHub Actions (voir [`docs/CI_CD.md`](docs/CI_CD.md)). Pour lancer
+l'application sur un appareil, un environnement Flutter/Android reste nécessaire.
+
+```bash
+cd firebase
+npm ci
+npm run check:config
+npm run test:rules
+```
+
+Les commandes Flutter ci-dessous sont destinées aux postes équipés de Flutter :
+
+| Mode | Commande | Usage |
+|---|---|---|
+| **Démo** (aucun Firebase) | `flutter run --dart-define=USE_FAKES=true` | développer / montrer l'interface |
+| **Émulateur Firebase** | `cd firebase && npm ci && npm run emulators` puis `flutter run --dart-define=USE_EMULATOR=true` | tester Firebase + règles en local |
+| **Firebase réel** | `flutter run --dart-define-from-file=firebase/env.json` | configuration locale (voir `docs/FIREBASE_SETUP.md`) |
+
+Comptes de démonstration (mode démo ou après `npm run seed` sur l'émulateur), mot de passe `123456` :
+`etudiant@test.com`, `etudiant2@test.com`, `gerant@test.com`, `agent@test.com`.
+
+Sans option, l'application affiche un écran « Configuration Firebase manquante » qui rappelle ces commandes.
+
+## Structure
+
+```
+lib/
+  core/        config, erreurs (AppException), thème, utilitaires (dates, ids, réseau)
+  models/      User, Menu, Order, Ticket, Recharge, DailyStats, résultats
+  services/    interfaces + implémentations Firestore + services « fake » + règles métier pures
+  screens/     auth/ student/ manager/ agent/    (interfaces — Abdouramane)
+  widgets/     composants partagés
+  main.dart    composition : Firebase ou fakes, Provider
+firestore.rules · firestore.indexes.json · firebase.json
+firebase/      tests des règles (Node + Emulator Suite), scripts (rôles, seed)
+test/          tests Dart (modèles, règles métier, flux complets, widgets)
+docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTING · DEPLOYMENT
+```
+
+## Documentation
+
+- [`docs/INTEGRATION_CONTRACTS.md`](docs/INTEGRATION_CONTRACTS.md) — contrat entre l'interface et la logique métier
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — architecture, modèle de données, transactions, sécurité, limites
+- [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) — connecter l'application à votre projet Firebase
+- [`docs/TESTING.md`](docs/TESTING.md) — exécuter les tests, recette manuelle
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — générer l'APK signé
+- [`docs/CI_CD.md`](docs/CI_CD.md) — validations et publication GitHub Actions
+
+## État de validation
+
+| Statut | Éléments |
+|---|---|
+| **Présent dans le dépôt, validation CI requise** | tests Dart, tests widgets, services Firebase et fakes, règles Firestore et tests Emulator Suite |
+| **Non validé dans l'environnement de travail actuel** | `flutter analyze`, `flutter test`, build APK, tests Firebase Emulator. Ne considérer le dépôt comme validé qu'après une CI verte. |
+| **Volontairement hors périmètre** | annulation / remboursement de commande (statuts prévus dans les modèles, pas d'écran), expiration des tickets, Cloud Functions, notifications |
+
+> La configuration CI est dans `.github/workflows/ci.yml`. Les résultats disponibles sont ceux affichés
+> dans l'onglet **Actions** du dépôt ; aucun résultat GitHub Actions n'est présumé ici.
