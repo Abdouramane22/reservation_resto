@@ -89,7 +89,7 @@ service cloud.firestore {
         && !exists(orderPath(oid))
         && existsAfter(orderPath(oid))
         && getAfter(orderPath(oid)).data.studentId == userId
-        && oid == userId + '_' + getAfter(orderPath(oid)).data.menuId
+        && oid == (userId + '_' + getAfter(orderPath(oid)).data.menuId)
         && getAfter(orderPath(oid)).data.prix == o.solde - d.solde;
     }
 
@@ -117,7 +117,7 @@ service cloud.firestore {
 
       allow create: if isManager()
         && validMenu(request.resource.data)
-        && menuId == request.resource.data.dateKey + '_' + request.resource.data.service
+        && menuId == (request.resource.data.dateKey + '_' + request.resource.data.service)
         && request.resource.data.stockRestant == request.resource.data.stockInitial
         && request.resource.data.creePar == uid()
         && request.resource.data.creeLe == request.time;
@@ -141,7 +141,7 @@ service cloud.firestore {
         && d.keys().hasAll(['dateKey', 'service', 'nomPlat', 'description', 'prix',
                             'stockInitial', 'stockRestant', 'actif', 'creePar', 'creeLe'])
         && isDateKey(d.dateKey)
-        && d.service in ['midi', 'soir']
+        && (d.service == 'midi' || d.service == 'soir')
         && d.nomPlat is string && d.nomPlat.size() > 0 && d.nomPlat.size() <= 80
         && d.description is string && d.description.size() <= 300
         && d.prix is int && d.prix >= 1 && d.prix <= 100000
@@ -194,7 +194,7 @@ service cloud.firestore {
                             'dateService', 'dateCommande', 'statut', 'ticketId', 'reference'])
         && d.studentId == uid()
         && d.menuId is string
-        && orderId == uid() + '_' + d.menuId
+        && orderId == (uid() + '_' + d.menuId)
         && d.statut == 'commandee'
         && menu.actif == true
         && d.prix == menu.prix
