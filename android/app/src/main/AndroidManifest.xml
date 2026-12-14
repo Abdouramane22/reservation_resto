@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Réseau (absent du manifeste principal par défaut : indispensable en release) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Scanner QR de l'agent -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
     <application
-        android:label="reservation_resto"
+        android:label="ABINCI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
