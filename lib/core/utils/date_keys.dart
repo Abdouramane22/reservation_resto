@@ -1,4 +1,4 @@
-/// Clés de jour `yyyy-MM-dd` (heure locale du téléphone).
+// Clés de jour `yyyy-MM-dd` (heure locale du téléphone).
 
 String dateKeyOf(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
