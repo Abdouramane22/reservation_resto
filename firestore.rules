@@ -117,7 +117,6 @@ service cloud.firestore {
 
       allow create: if isManager()
         && validMenu(request.resource.data)
-        && menuId == (request.resource.data.dateKey + '_' + request.resource.data.service)
         && request.resource.data.stockRestant == request.resource.data.stockInitial
         && request.resource.data.creePar == uid()
         && request.resource.data.creeLe == request.time;
