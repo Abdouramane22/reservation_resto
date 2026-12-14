@@ -94,7 +94,7 @@ void main() {
       scrollable: find.descendant(
         of: find.byType(ListView),
         matching: find.byType(Scrollable),
-      ),
+      ).first,
     );
     expect(find.text('Gestion des menus'), findsOneWidget);
     await services.auth.deconnecter();
