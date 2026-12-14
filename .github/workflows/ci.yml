@@ -41,6 +41,13 @@ jobs:
           dart --version
           flutter pub get
 
+      - name: Expose resolved lockfile when it changed
+        if: always()
+        run: |
+          if ! git diff --quiet -- pubspec.lock; then
+            echo "RESOLVED_PUBSPEC_LOCK=$(base64 -w0 pubspec.lock)"
+          fi
+
       - name: Cache Gradle
         uses: actions/cache@v5
         with:

@@ -34,9 +34,7 @@ class TicketScreen extends StatelessWidget {
                 '${commande.prix.toStringAsFixed(0)} FCFA',
               ),
               const SizedBox(height: 12),
-              Chip(
-                label: Text(commande.servie ? 'Déjà servi' : 'Valide'),
-              ),
+              Chip(label: Text(commande.servie ? 'Déjà servi' : 'Valide')),
               const SizedBox(height: 8),
               const Text(
                 'Présentez ce code à l\'agent au comptoir.\n'
