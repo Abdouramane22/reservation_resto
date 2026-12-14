@@ -91,10 +91,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Gestion des menus'),
       400,
-      scrollable: find.descendant(
-        of: find.byType(ListView),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.text('Gestion des menus'), findsOneWidget);
     await services.auth.deconnecter();
