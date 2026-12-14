@@ -1,0 +1,357 @@
+rules_version = '2';
+
+// =============================================================================
+// ABINCI — Règles de sécurité Firestore
+//
+// Principe : le client exécute des transactions (commande, recharge, validation
+// de ticket), mais chaque écriture n'est acceptée que si elle a EXACTEMENT la
+// forme d'une opération légitime, vérifiée avec getAfter()/existsAfter() :
+//
+//   commande  <=>  débit du solde  <=>  stock - 1  <=>  ticket
+//   recharge  <=>  crédit du solde
+//   ticket utilisé  <=>  commande servie  <=>  compteur de statistiques
+//
+// Aucune de ces écritures n'est acceptée isolément. Le rôle et le solde ne
+// sont jamais modifiables librement par un client.
+// Limites connues : docs/ARCHITECTURE.md (section « Limites »).
+// =============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Chemins ----------
+    function userPath(id)   { return /databases/$(database)/documents/users/$(id); }
+    function menuPath(id)   { return /databases/$(database)/documents/menus/$(id); }
+    function orderPath(id)  { return /databases/$(database)/documents/commandes/$(id); }
+    function ticketPath(id) { return /databases/$(database)/documents/tickets/$(id); }
+    function rechargePath(id) { return /databases/$(database)/documents/recharges/$(id); }
+    function statPath(id)   { return /databases/$(database)/documents/stats/$(id); }
+
+    // ---------- Identité et rôles ----------
+    function signedIn() { return request.auth != null; }
+    function uid()      { return request.auth.uid; }
+    function role()     { return get(userPath(uid())).data.role; }
+    function isStudent() { return signedIn() && role() == 'student'; }
+    function isManager() { return signedIn() && role() == 'manager'; }
+    function isAgent()   { return signedIn() && role() == 'agent'; }
+    function isStaff()   { return signedIn() && (role() == 'manager' || role() == 'agent'); }
+
+    // ---------- Formats ----------
+    function isUuidV4(s) {
+      return s is string
+        && s.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    }
+    function isDateKey(s) {
+      return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // =========================================================================
+    // users/{uid}
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if signedIn() && (uid() == userId || isManager());
+      allow list: if isManager();
+
+      // Auto-inscription : toujours étudiant, solde 0. Impossible de se donner
+      // un autre rôle ou un solde à la création.
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(
+             ['nom', 'email', 'emailLower', 'role', 'solde', 'dateCreation'])
+        && request.resource.data.keys().hasAll(
+             ['nom', 'email', 'emailLower', 'role', 'solde', 'dateCreation'])
+        && request.resource.data.role == 'student'
+        && request.resource.data.solde == 0
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() > 0
+        && request.resource.data.nom.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailLower == request.auth.token.email.lower()
+        && request.resource.data.dateCreation == request.time;
+
+      // Le solde ne change que par un débit de commande (étudiant) ou une
+      // recharge (gérant). `role` n'est modifiable par aucun client.
+      allow update: if signedIn() && (
+        (uid() == userId && isOrderDebit(userId))
+        || (isManager() && isRecharge(userId))
+      );
+
+      allow delete: if false;
+    }
+
+    // Débit : le solde baisse exactement du prix de la commande créée dans la
+    // même transaction (commandes/{uid}_{menuId}).
+    function isOrderDebit(userId) {
+      let d = request.resource.data;
+      let o = resource.data;
+      let oid = d.lastOpId;
+      return d.diff(o).affectedKeys().hasOnly(['solde', 'lastOpId'])
+        && d.solde is int && d.solde >= 0
+        && oid is string
+        && !exists(orderPath(oid))
+        && existsAfter(orderPath(oid))
+        && getAfter(orderPath(oid)).data.studentId == userId
+        && oid == (userId + '_' + getAfter(orderPath(oid)).data.menuId)
+        && getAfter(orderPath(oid)).data.prix == o.solde - d.solde;
+    }
+
+    // Crédit : le solde augmente exactement du montant de la recharge créée
+    // dans la même transaction.
+    function isRecharge(userId) {
+      let d = request.resource.data;
+      let o = resource.data;
+      let rid = d.lastOpId;
+      return d.diff(o).affectedKeys().hasOnly(['solde', 'lastOpId'])
+        && d.solde is int
+        && rid is string
+        && !exists(rechargePath(rid))
+        && existsAfter(rechargePath(rid))
+        && getAfter(rechargePath(rid)).data.studentId == userId
+        && getAfter(rechargePath(rid)).data.managerId == uid()
+        && getAfter(rechargePath(rid)).data.montant == d.solde - o.solde;
+    }
+
+    // =========================================================================
+    // menus/{yyyy-MM-dd_service}
+    // =========================================================================
+    match /menus/{menuId} {
+      allow get, list: if signedIn();
+
+      allow create: if isManager()
+        && validMenu(request.resource.data)
+        && menuId == request.resource.data.dateKey + '_' + request.resource.data['service']
+        && request.resource.data.stockRestant == request.resource.data.stockInitial
+        && request.resource.data.creePar == uid()
+        && request.resource.data.creeLe == request.time;
+
+      allow update: if (
+          isManager()
+          && validMenu(request.resource.data)
+          && request.resource.data.dateKey == resource.data.dateKey
+          && request.resource.data['service'] == resource.data['service']
+          && request.resource.data.creePar == resource.data.creePar
+        )
+        || (isStudent() && isStockDecrement(menuId));
+
+      allow delete: if isManager();
+    }
+
+    function validMenu(d) {
+      return d.keys().hasOnly(['dateKey', 'service', 'nomPlat', 'description', 'prix',
+                               'stockInitial', 'stockRestant', 'actif', 'creePar',
+                               'creeLe', 'lastOrderId'])
+        && d.keys().hasAll(['dateKey', 'service', 'nomPlat', 'description', 'prix',
+                            'stockInitial', 'stockRestant', 'actif', 'creePar', 'creeLe'])
+        && isDateKey(d.dateKey)
+        && (d['service'] == 'midi' || d['service'] == 'soir')
+        && d.nomPlat is string && d.nomPlat.size() > 0 && d.nomPlat.size() <= 80
+        && d.description is string && d.description.size() <= 300
+        && d.prix is int && d.prix >= 1 && d.prix <= 100000
+        && d.stockInitial is int && d.stockInitial >= 0 && d.stockInitial <= 9999
+        && d.stockRestant is int && d.stockRestant >= 0 && d.stockRestant <= d.stockInitial
+        && d.actif is bool;
+    }
+
+    // Un étudiant ne peut qu'enlever UNE unité de stock d'un menu actif non
+    // épuisé, et seulement en créant sa commande dans la même transaction.
+    function isStockDecrement(menuId) {
+      let d = request.resource.data;
+      let o = resource.data;
+      let oid = d.lastOrderId;
+      return d.diff(o).affectedKeys().hasOnly(['stockRestant', 'lastOrderId'])
+        && o.actif == true
+        && o.stockRestant > 0
+        && d.stockRestant == o.stockRestant - 1
+        && oid is string
+        && !exists(orderPath(oid))
+        && existsAfter(orderPath(oid))
+        && getAfter(orderPath(oid)).data.menuId == menuId
+        && getAfter(orderPath(oid)).data.studentId == uid();
+    }
+
+    // =========================================================================
+    // commandes/{uid}_{menuId}  (un repas par étudiant et par menu)
+    // =========================================================================
+    match /commandes/{orderId} {
+      allow get: if signedIn()
+        && (resource == null || resource.data.studentId == uid() || isStaff());
+      allow list: if signedIn()
+        && (resource.data.studentId == uid() || isManager());
+
+      allow create: if isStudent() && validOrderCreate(orderId);
+
+      // Passage « commandee » -> « servie » par l'agent / le gérant, avec le
+      // ticket marqué « used » dans la même transaction.
+      allow update: if isStaff() && isServed();
+
+      allow delete: if false;
+    }
+
+    function validOrderCreate(orderId) {
+      let d = request.resource.data;
+      let menu = get(menuPath(d.menuId)).data;
+      return d.keys().hasOnly(['studentId', 'menuId', 'nomPlat', 'prix', 'service',
+                               'dateService', 'dateCommande', 'statut', 'ticketId', 'reference'])
+        && d.keys().hasAll(['studentId', 'menuId', 'nomPlat', 'prix', 'service',
+                            'dateService', 'dateCommande', 'statut', 'ticketId', 'reference'])
+        && d.studentId == uid()
+        && d.menuId is string
+        && orderId == (uid() + '_' + d.menuId)
+        && d.statut == 'commandee'
+        && menu.actif == true
+        && d.prix == menu.prix
+        && d.nomPlat == menu.nomPlat
+        && d['service'] == menu['service']
+        && d.dateService == menu.dateKey
+        && d.dateCommande == request.time
+        && isUuidV4(d.ticketId)
+        && d.reference is string && d.reference.size() <= 20
+        // Le ticket est créé dans la même transaction.
+        && existsAfter(ticketPath(d.ticketId))
+        && getAfter(ticketPath(d.ticketId)).data.commandeId == orderId
+        // Le paiement et le stock sont réellement débités dans la même transaction.
+        && getAfter(userPath(uid())).data.lastOpId == orderId
+        && get(userPath(uid())).data.solde - getAfter(userPath(uid())).data.solde == d.prix
+        && getAfter(menuPath(d.menuId)).data.lastOrderId == orderId
+        && get(menuPath(d.menuId)).data.stockRestant
+             - getAfter(menuPath(d.menuId)).data.stockRestant == 1;
+    }
+
+    function isServed() {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.diff(o).affectedKeys().hasOnly(['statut', 'servieLe'])
+        && o.statut == 'commandee'
+        && d.statut == 'servie'
+        && d.servieLe == request.time
+        && get(ticketPath(o.ticketId)).data.statut == 'active'
+        && getAfter(ticketPath(o.ticketId)).data.statut == 'used';
+    }
+
+    // =========================================================================
+    // tickets/{qrToken}  (identifiant = UUID v4 non devinable)
+    // =========================================================================
+    match /tickets/{ticketId} {
+      allow get: if signedIn()
+        && (resource == null || resource.data.studentId == uid() || isStaff());
+      // Pas de liste globale : l'étudiant ne liste que ses tickets, l'agent que
+      // ceux qu'il a validés (impossible d'énumérer les tickets des autres).
+      allow list: if signedIn()
+        && (resource.data.studentId == uid()
+            || isManager()
+            || (isAgent() && resource.data.scannePar == uid()));
+
+      allow create: if isStudent() && validTicketCreate(ticketId);
+      allow update: if isStaff() && validTicketUse(ticketId);
+      allow delete: if false;
+    }
+
+    function validTicketCreate(ticketId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['commandeId', 'studentId', 'qrToken', 'statut', 'nomPlat',
+                               'service', 'dateService', 'reference', 'creeLe'])
+        && d.keys().hasAll(['commandeId', 'studentId', 'qrToken', 'statut', 'nomPlat',
+                            'service', 'dateService', 'reference', 'creeLe'])
+        && isUuidV4(ticketId)
+        && d.qrToken == ticketId
+        && d.studentId == uid()
+        && d.statut == 'active'
+        && d.creeLe == request.time
+        && d.commandeId is string
+        && existsAfter(orderPath(d.commandeId))
+        && getAfter(orderPath(d.commandeId)).data.ticketId == ticketId
+        && getAfter(orderPath(d.commandeId)).data.studentId == uid()
+        && getAfter(orderPath(d.commandeId)).data.nomPlat == d.nomPlat
+        && getAfter(orderPath(d.commandeId)).data['service'] == d['service']
+        && getAfter(orderPath(d.commandeId)).data.dateService == d.dateService
+        && getAfter(orderPath(d.commandeId)).data.reference == d.reference;
+    }
+
+    // Validation : « active » -> « used » une seule fois, avec la commande
+    // « servie » et le compteur de statistiques dans la même transaction.
+    function validTicketUse(ticketId) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.diff(o).affectedKeys().hasOnly(['statut', 'usedAt', 'scannePar'])
+        && o.statut == 'active'
+        && d.statut == 'used'
+        && d.usedAt == request.time
+        && d.scannePar == uid()
+        && getAfter(orderPath(o.commandeId)).data.statut == 'servie'
+        && getAfter(statPath(o.dateService)).data.lastTicketId == ticketId;
+    }
+
+    // =========================================================================
+    // recharges/{id}  (journal immuable)
+    // =========================================================================
+    match /recharges/{rechargeId} {
+      allow get, list: if signedIn()
+        && (isManager() || resource.data.studentId == uid());
+
+      allow create: if isManager() && validRecharge(rechargeId);
+      allow update, delete: if false;
+    }
+
+    function validRecharge(rechargeId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['studentId', 'studentNom', 'managerId', 'montant', 'date', 'type'])
+        && d.keys().hasAll(['studentId', 'studentNom', 'managerId', 'montant', 'date', 'type'])
+        && d.managerId == uid()
+        && d.montant is int && d.montant >= 1 && d.montant <= 100000
+        && d.date == request.time
+        && d.type == 'recharge'
+        && d.studentId is string
+        && get(userPath(d.studentId)).data.role == 'student'
+        && existsAfter(userPath(d.studentId))
+        && getAfter(userPath(d.studentId)).data.lastOpId == rechargeId
+        && getAfter(userPath(d.studentId)).data.solde
+             - get(userPath(d.studentId)).data.solde == d.montant;
+    }
+
+    // =========================================================================
+    // stats/{yyyy-MM-dd}  (compteur de repas servis, lié à un ticket réel)
+    // =========================================================================
+    match /stats/{day} {
+      allow get: if isStaff();
+      allow list: if isManager();
+      allow create: if isStaff() && isDateKey(day) && validStatCreate(day);
+      allow update: if isStaff() && validStatUpdate(day);
+      allow delete: if false;
+    }
+
+    // Chaque incrément doit consommer un ticket « active » de ce jour-là,
+    // passé à « used » dans la même transaction.
+    function statTicketLink(day, ticketId) {
+      return ticketId is string
+        && get(ticketPath(ticketId)).data.statut == 'active'
+        && get(ticketPath(ticketId)).data.dateService == day
+        && getAfter(ticketPath(ticketId)).data.statut == 'used';
+    }
+
+    function validStatCreate(day) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['dateKey', 'servis', 'servisMidi', 'servisSoir', 'lastTicketId', 'maj'])
+        && d.keys().hasAll(['dateKey', 'servis', 'servisMidi', 'servisSoir', 'lastTicketId', 'maj'])
+        && d.dateKey == day
+        && d.servis == 1
+        && d.servisMidi >= 0 && d.servisSoir >= 0
+        && d.servisMidi + d.servisSoir == 1
+        && d.servisMidi == (get(ticketPath(d.lastTicketId)).data['service'] == 'midi' ? 1 : 0)
+        && d.maj == request.time
+        && statTicketLink(day, d.lastTicketId);
+    }
+
+    function validStatUpdate(day) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.keys().hasOnly(['dateKey', 'servis', 'servisMidi', 'servisSoir', 'lastTicketId', 'maj'])
+        && d.dateKey == day
+        && d.servis == o.servis + 1
+        && d.servisMidi == o.servisMidi
+             + (get(ticketPath(d.lastTicketId)).data['service'] == 'midi' ? 1 : 0)
+        && d.servisSoir == o.servisSoir
+             + (get(ticketPath(d.lastTicketId)).data['service'] == 'soir' ? 1 : 0)
+        && d.servisMidi + d.servisSoir == d.servis
+        && d.maj == request.time
+        && statTicketLink(day, d.lastTicketId);
+    }
+  }
+}

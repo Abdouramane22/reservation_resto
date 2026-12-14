@@ -1,139 +1,98 @@
+import '../core/errors/app_exception.dart';
+import '../core/utils/ids.dart';
+import '../models/menu_model.dart';
 import '../models/order_model.dart';
+import '../models/results.dart';
 import '../models/ticket_model.dart';
-import 'fake_menu_service.dart';
+import '../models/user_model.dart';
+import 'business_rules.dart';
+import 'fake_backend.dart';
 import 'order_service.dart';
 
 class FakeOrderService implements OrderService {
-  final FakeMenuService _menuService;
-  final Map<String, double> _soldes = {'1': 5000};
-  final Map<String, List<OrderModel>> _historique = {};
-  final Map<String, TicketModel> _tickets = {};
+  FakeOrderService({required this.backend});
 
-  FakeOrderService(this._menuService);
+  final FakeBackend backend;
 
   @override
-  Future<CommandeResult> commander({
-    required String studentId,
-    required String menuId,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+  Future<OrderReceipt> commander(String menuId) async {
+    final session = backend.session.value;
+    if (session == null) throw AppException.unauthenticated();
+    if (session.role != UserRole.student) throw AppException.permissionDenied();
+    await backend.wait();
 
-    final menu = _menuService.parId(menuId);
-    if (menu == null) {
-      throw const StockEpuiseException();
+    // --- section atomique : aucune attente entre la lecture et l'écriture ---
+    final profile = backend.userById(session.uid);
+    if (profile == null) throw AppException.unauthenticated();
+    MenuModel? menu;
+    for (final m in backend.menus.value) {
+      if (m.id == menuId) menu = m;
     }
-    if (!menu.disponible) {
-      throw const StockEpuiseException();
-    }
+    if (menu == null) throw AppException.menuUnavailable();
+    final orderId = OrderRules.orderId(profile.uid, menu.id);
+    final already = backend.orders.value.any((o) => o.id == orderId);
+    OrderRules.validate(
+      menu: menu,
+      solde: profile.solde,
+      alreadyOrdered: already,
+      now: backend.clock(),
+    );
 
-    final solde = _soldes.putIfAbsent(studentId, () => 5000);
-    if (solde < menu.prix) {
-      throw const SoldeInsuffisantException();
-    }
-
-    final nouveauSolde = solde - menu.prix;
-    _soldes[studentId] = nouveauSolde;
-    _menuService.decrementerStock(menuId);
-
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final commande = OrderModel(
-      id: 'commande-$timestamp',
-      studentId: studentId,
-      menuId: menuId,
+    final token = generateUuidV4();
+    final reference = generateReference(now: backend.clock());
+    final newSolde = OrderRules.newBalance(profile.solde, menu.prix);
+    final order = OrderModel(
+      id: orderId,
+      studentId: profile.uid,
+      menuId: menu.id,
       nomPlat: menu.nomPlat,
-      service: menu.service,
       prix: menu.prix,
-      date: DateTime.now(),
+      service: menu.service,
+      dateService: menu.dateKey,
+      dateCommande: backend.clock(),
+      statut: OrderStatus.commandee,
+      ticketId: token,
+      reference: reference,
     );
     final ticket = TicketModel(
-      id: 'ticket-$timestamp',
-      commandeId: commande.id,
-      studentId: studentId,
-      qrToken: 'ABINCI:${commande.id}:$studentId',
+      id: token,
+      commandeId: orderId,
+      studentId: profile.uid,
+      statut: TicketStatus.active,
+      nomPlat: menu.nomPlat,
+      service: menu.service,
+      dateService: menu.dateKey,
+      reference: reference,
     );
-
-    _historique
-        .putIfAbsent(studentId, () => <OrderModel>[])
-        .insert(0, commande);
-    _tickets[commande.id] = ticket;
-
-    return CommandeResult(
-      commande: commande,
-      ticket: ticket,
-      nouveauSolde: nouveauSolde,
-    );
+    backend.saveUser(profile.copyWith(solde: newSolde));
+    backend.menus.value = [
+      for (final m in backend.menus.value)
+        if (m.id == menu.id)
+          m.copyWith(stockRestant: m.stockRestant - 1)
+        else
+          m,
+    ];
+    backend.orders.value = [order, ...backend.orders.value];
+    backend.tickets.value = [ticket, ...backend.tickets.value];
+    return OrderReceipt(order: order, ticket: ticket, nouveauSolde: newSolde);
   }
 
   @override
-  Future<List<OrderModel>> historique(String studentId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    return List<OrderModel>.of(_historique[studentId] ?? const []);
+  Stream<List<OrderModel>> historique() {
+    final uid = backend.session.value?.uid;
+    return backend.orders.stream.map((all) {
+      final list = all.where((o) => o.studentId == uid).toList()
+        ..sort((a, b) => b.dateCommande.compareTo(a.dateCommande));
+      return list;
+    });
   }
 
   @override
-  Future<double> soldeDe(String studentId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    return _soldes.putIfAbsent(studentId, () => 5000);
-  }
-
-  @override
-  Future<TicketModel?> ticketDe(String commandeId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    return _tickets[commandeId];
-  }
-
-  @override
-  Future<TicketValidationResult> validerTicket({
-    required String qrToken,
-    required String agentId,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (qrToken == 'ABINCI:DEMO:1') {
-      final demoKey = 'demo-ticket';
-      final existing = _tickets[demoKey];
-      if (existing?.used == true) {
-        return const TicketValidationResult(
-          TicketValidationStatus.dejaUtilise,
-          'Ce ticket a déjà été utilisé.',
-        );
-      }
-      _tickets[demoKey] = TicketModel(
-        id: 'ticket-demo',
-        commandeId: demoKey,
-        studentId: '1',
-        qrToken: qrToken,
-        used: true,
-      );
-      return const TicketValidationResult(
-        TicketValidationStatus.valide,
-        'Ticket valide. Repas marqué comme servi.',
-      );
-    }
-    TicketModel? ticket;
-    for (final item in _tickets.values) {
-      if (item.qrToken == qrToken) {
-        ticket = item;
-        break;
-      }
-    }
-    if (ticket == null) {
-      return const TicketValidationResult(
-        TicketValidationStatus.invalide,
-        'Ticket invalide ou inconnu.',
-      );
-    }
-    if (ticket.used) {
-      return const TicketValidationResult(
-        TicketValidationStatus.dejaUtilise,
-        'Ce ticket a déjà été utilisé.',
-      );
-    }
-
-    final validated = ticket.copyWith(used: true);
-    _tickets[ticket.commandeId] = validated;
-    return const TicketValidationResult(
-      TicketValidationStatus.valide,
-      'Ticket valide. Repas marqué comme servi.',
-    );
-  }
+  Stream<TicketModel?> ticket(String ticketId) =>
+      backend.tickets.stream.map((all) {
+        for (final t in all) {
+          if (t.id == ticketId) return t;
+        }
+        return null;
+      });
 }

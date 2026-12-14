@@ -1,43 +1,29 @@
+import '../core/errors/app_exception.dart';
 import '../models/user_model.dart';
 import 'auth_service.dart';
+import 'fake_backend.dart';
 
+/// Authentification fictive (mode démo / développement de l'interface).
+/// Comptes : etudiant@test.com, gerant@test.com, agent@test.com — mot de passe 123456.
 class FakeAuthService implements AuthService {
-  UserModel? _courant;
+  FakeAuthService({FakeBackend? backend}) : backend = backend ?? FakeBackend();
 
-  // Comptes fictifs (aucune donnée réelle)
-  final _comptes = <String, UserModel>{
-    'etudiant@test.com': const UserModel(
-      uid: '1',
-      nom: 'Étudiant Test',
-      email: 'etudiant@test.com',
-      role: UserRole.student,
-      solde: 5000,
-    ),
-    'gerant@test.com': const UserModel(
-      uid: '2',
-      nom: 'Gérant Test',
-      email: 'gerant@test.com',
-      role: UserRole.manager,
-    ),
-    'agent@test.com': const UserModel(
-      uid: '3',
-      nom: 'Agent Test',
-      email: 'agent@test.com',
-      role: UserRole.agent,
-    ),
-  };
+  final FakeBackend backend;
 
   @override
-  UserModel? get utilisateurCourant => _courant;
+  UserModel? get utilisateurCourant => backend.session.value;
+
+  @override
+  Stream<UserModel?> get utilisateurStream => backend.session.stream;
 
   @override
   Future<UserModel> connecter(String email, String motDePasse) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    final user = _comptes[email.trim().toLowerCase()];
-    if (user == null || motDePasse != '123456') {
-      throw Exception('Email ou mot de passe incorrect');
+    await backend.wait();
+    final user = backend.userByEmail(email);
+    if (user == null || backend.passwords[user.email] != motDePasse) {
+      throw AppException.invalidCredentials();
     }
-    _courant = user;
+    backend.session.value = user;
     return user;
   }
 
@@ -47,18 +33,33 @@ class FakeAuthService implements AuthService {
     String email,
     String motDePasse,
   ) async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await backend.wait();
+    final cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.contains('@')) throw AppException.invalidEmail();
+    if (motDePasse.length < 6) throw AppException.weakPassword();
+    if (backend.userByEmail(cleanEmail) != null) {
+      throw AppException.emailAlreadyUsed();
+    }
     final user = UserModel(
-      uid: DateTime.now().millisecondsSinceEpoch.toString(),
-      nom: nom,
-      email: email,
-      role: UserRole.student,
+      uid: 'u${DateTime.now().microsecondsSinceEpoch}',
+      nom: nom.trim(),
+      email: cleanEmail,
+      role: UserRole.student, // jamais choisi par l'utilisateur
     );
-    _comptes[email.toLowerCase()] = user;
-    _courant = user;
+    backend.passwords[cleanEmail] = motDePasse;
+    backend.saveUser(user);
+    backend.session.value = user;
     return user;
   }
 
   @override
-  Future<void> deconnecter() async => _courant = null;
+  Future<void> deconnecter() async {
+    backend.session.value = null;
+  }
+
+  @override
+  Future<void> reinitialiserMotDePasse(String email) async {
+    await backend.wait();
+    if (!email.contains('@')) throw AppException.invalidEmail();
+  }
 }
