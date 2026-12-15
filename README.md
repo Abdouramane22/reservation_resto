@@ -72,12 +72,17 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 | Statut | Éléments |
 |---|---|
-| **Vérifié localement dans cette session** | `npm run check:config`, Emulator Suite : 55 tests Firestore réussis |
+| **Vérifié localement dans cette session** | `npm run check:config`, Emulator Suite : 57 tests Firestore et 3 tests Cloud Functions réussis |
 | **Non vérifié dans cette session** | `flutter pub get`, `dart format`, `flutter analyze`, `flutter test`, compilation APK et statut GitHub Actions. Flutter/Dart ne sont pas présents et l'accès à l'API GitHub est indisponible. |
-| **Fonctions non disponibles** | écran profil dédié, notifications, réservation distincte de la commande, annulation / remboursement (statuts prévus, pas de parcours), expiration des tickets, Cloud Functions |
+| **Fonctions non disponibles** | réservation distincte de la commande, annulation / remboursement (statuts prévus, pas de parcours), expiration des tickets |
 
 > La configuration CI est dans `.github/workflows/ci.yml`. Aucun résultat GitHub Actions n'est présumé sans
 > lecture de l'exécution correspondante dans l'onglet **Actions** du dépôt.
+
+Le profil étudiant permet de modifier le nom affiché et consulter les recharges. Le centre de notifications
+lit les événements Cloud Functions issus des commandes et recharges réelles ; aucune notification n'est
+préremplie en mode démo. Le gérant dispose d'une liste des commandes récentes et de leurs tickets.
+Les notifications nécessitent le déploiement des fonctions Firebase (`firebase deploy --only functions`).
 
 ## Identité visuelle et authentification
 

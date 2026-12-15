@@ -15,6 +15,7 @@ import 'services/order_service.dart';
 import 'services/stats_service.dart';
 import 'services/ticket_service.dart';
 import 'services/wallet_service.dart';
+import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +63,7 @@ class AbinciApp extends StatelessWidget {
         Provider<OrderService>.value(value: services.order),
         Provider<TicketService>.value(value: services.ticket),
         Provider<StatsService>.value(value: services.stats),
+        Provider<NotificationService>.value(value: services.notification),
       ],
       child: MaterialApp(
         title: 'ABINCI',

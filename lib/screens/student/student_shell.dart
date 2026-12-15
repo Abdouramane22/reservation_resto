@@ -5,6 +5,7 @@ import '../../services/menu_service.dart';
 import 'order_history_screen.dart';
 import 'student_home_screen.dart';
 import 'week_menu_screen.dart';
+import '../auth/profile_screen.dart';
 
 /// Espace étudiant : accueil, menus de la semaine, historique des commandes.
 class StudentShell extends StatefulWidget {
@@ -39,6 +40,7 @@ class _StudentShellState extends State<StudentShell> {
           ),
           WeekMenuScreen(menuService: widget.menuService),
           const OrderHistoryScreen(),
+          ProfileScreen(onLogout: widget.onLogout),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -56,9 +58,14 @@ class _StudentShellState extends State<StudentShell> {
             label: 'Menus',
           ),
           NavigationDestination(
-            icon: Icon(Icons.confirmation_number_outlined),
-            selectedIcon: Icon(Icons.confirmation_number),
-            label: 'Mes tickets',
+            icon: Icon(Icons.history_outlined),
+            selectedIcon: Icon(Icons.history),
+            label: 'Historique',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
           ),
         ],
       ),

@@ -7,6 +7,7 @@ import '../../models/user_model.dart';
 import '../../services/menu_service.dart';
 import '../../widgets/common_widgets.dart';
 import 'meal_selection_screen.dart';
+import '../shared/notifications_screen.dart';
 
 class StudentHomeScreen extends StatelessWidget {
   final UserModel user;
@@ -26,6 +27,7 @@ class StudentHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const AbinciAppBarTitle(),
         actions: [
+          const NotificationButton(),
           IconButton(
             tooltip: 'Se déconnecter',
             icon: const Icon(Icons.logout),

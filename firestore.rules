@@ -62,6 +62,7 @@ service cloud.firestore {
         && request.resource.data.solde == 0
         && request.resource.data.nom is string
         && request.resource.data.nom.size() > 0
+        && request.resource.data.nom.matches('.*\\S.*')
         && request.resource.data.nom.size() <= 80
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.emailLower == request.auth.token.email.lower()
@@ -70,11 +71,36 @@ service cloud.firestore {
       // Le solde ne change que par un débit de commande (étudiant) ou une
       // recharge (gérant). `role` n'est modifiable par aucun client.
       allow update: if signedIn() && (
-        (uid() == userId && isOrderDebit(userId))
+        (uid() == userId && validNameUpdate(userId))
+        || (uid() == userId && isOrderDebit(userId))
         || (isManager() && isRecharge(userId))
       );
 
       allow delete: if false;
+
+      match /notifications/{notificationId} {
+        allow get, list: if signedIn() && uid() == userId;
+
+        // Le contenu vient des Cloud Functions Admin. Le propriétaire peut
+        // uniquement passer une notification non lue à l'état lu.
+        allow update: if signedIn() && uid() == userId
+          && resource.data.lu == false
+          && request.resource.data.lu == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lu']);
+
+        allow create, delete: if false;
+      }
+    }
+
+    function validNameUpdate(userId) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return uid() == userId
+        && d.diff(o).affectedKeys().hasOnly(['nom'])
+        && d.nom is string
+        && d.nom.size() > 0
+        && d.nom.matches('.*\\S.*')
+        && d.nom.size() <= 80;
     }
 
     // Débit : le solde baisse exactement du prix de la commande créée dans la

@@ -9,17 +9,20 @@ import 'fake_order_service.dart';
 import 'fake_stats_service.dart';
 import 'fake_ticket_service.dart';
 import 'fake_wallet_service.dart';
+import 'fake_notification_service.dart';
 import 'firebase_auth_service.dart';
 import 'firestore_menu_service.dart';
 import 'firestore_order_service.dart';
 import 'firestore_stats_service.dart';
 import 'firestore_ticket_service.dart';
 import 'firestore_wallet_service.dart';
+import 'firestore_notification_service.dart';
 import 'menu_service.dart';
 import 'order_service.dart';
 import 'stats_service.dart';
 import 'ticket_service.dart';
 import 'wallet_service.dart';
+import 'notification_service.dart';
 
 /// Conteneur des services, créé une seule fois dans `main()`.
 class AppServices {
@@ -29,6 +32,7 @@ class AppServices {
   final OrderService order;
   final TicketService ticket;
   final StatsService stats;
+  final NotificationService notification;
 
   /// `true` pour les services en mémoire (affiche un bandeau « DÉMO »).
   final bool demo;
@@ -40,6 +44,7 @@ class AppServices {
     required this.order,
     required this.ticket,
     required this.stats,
+    required this.notification,
     required this.demo,
   });
 
@@ -53,6 +58,7 @@ class AppServices {
       order: FakeOrderService(backend: backend),
       ticket: FakeTicketService(backend: backend),
       stats: FakeStatsService(backend: backend),
+      notification: FakeNotificationService(),
       demo: true,
     );
   }
@@ -68,6 +74,7 @@ class AppServices {
       order: FirestoreOrderService(firestore: db, auth: fbAuth),
       ticket: FirestoreTicketService(firestore: db, auth: fbAuth),
       stats: FirestoreStatsService(firestore: db),
+      notification: FirestoreNotificationService(firestore: db, auth: fbAuth),
       demo: false,
     );
   }

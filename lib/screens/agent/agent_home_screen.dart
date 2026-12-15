@@ -8,6 +8,8 @@ import '../../models/user_model.dart';
 import '../../services/ticket_service.dart';
 import '../../widgets/common_widgets.dart';
 import 'scanner_screen.dart';
+import '../auth/profile_screen.dart';
+import '../shared/notifications_screen.dart';
 
 /// Tableau de bord de l'agent : accès au scanner et dernières validations.
 class AgentHomeScreen extends StatefulWidget {
@@ -34,6 +36,14 @@ class _AgentHomeScreenState extends State<AgentHomeScreen> {
       appBar: AppBar(
         title: const AbinciAppBarTitle(suffix: 'Agent'),
         actions: [
+          const NotificationButton(),
+          IconButton(
+            tooltip: 'Mon profil',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ProfileScreen(onLogout: widget.onLogout)),
+            ),
+          ),
           IconButton(
             tooltip: 'Se déconnecter',
             icon: const Icon(Icons.logout),

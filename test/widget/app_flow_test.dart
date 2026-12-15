@@ -9,6 +9,7 @@ import 'package:abinci/services/fake_order_service.dart';
 import 'package:abinci/services/fake_stats_service.dart';
 import 'package:abinci/services/fake_ticket_service.dart';
 import 'package:abinci/services/fake_wallet_service.dart';
+import 'package:abinci/services/fake_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,6 +20,7 @@ AppServices _services(FakeBackend b) => AppServices(
   order: FakeOrderService(backend: b),
   ticket: FakeTicketService(backend: b),
   stats: FakeStatsService(backend: b),
+  notification: FakeNotificationService(),
   demo: false,
 );
 
