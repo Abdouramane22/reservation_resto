@@ -62,6 +62,7 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 - [`docs/INTEGRATION_CONTRACTS.md`](docs/INTEGRATION_CONTRACTS.md) — contrat entre l'interface et la logique métier
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — architecture, modèle de données, transactions, sécurité, limites
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — palette, composants communs et règles d'interface ABINCI
 - [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) — connecter l'application à votre projet Firebase
 - [`docs/TESTING.md`](docs/TESTING.md) — exécuter les tests, recette manuelle
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — générer l'APK signé
@@ -71,9 +72,25 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 | Statut | Éléments |
 |---|---|
-| **Présent dans le dépôt, validation CI requise** | tests Dart, tests widgets, services Firebase et fakes, règles Firestore et tests Emulator Suite |
-| **Non validé dans l'environnement de travail actuel** | `flutter analyze`, `flutter test`, build APK, tests Firebase Emulator. Ne considérer le dépôt comme validé qu'après une CI verte. |
-| **Volontairement hors périmètre** | annulation / remboursement de commande (statuts prévus dans les modèles, pas d'écran), expiration des tickets, Cloud Functions, notifications |
+| **Vérifié localement dans cette session** | `npm run check:config`, Emulator Suite : 57 tests Firestore et 3 tests Cloud Functions réussis |
+| **Non vérifié dans cette session** | `flutter pub get`, `dart format`, `flutter analyze`, `flutter test`, compilation APK et statut GitHub Actions. Flutter/Dart ne sont pas présents et l'accès à l'API GitHub est indisponible. |
+| **Fonctions non disponibles** | réservation distincte de la commande, annulation / remboursement (statuts prévus, pas de parcours), expiration des tickets |
 
-> La configuration CI est dans `.github/workflows/ci.yml`. Les résultats disponibles sont ceux affichés
-> dans l'onglet **Actions** du dépôt ; aucun résultat GitHub Actions n'est présumé ici.
+> La configuration CI est dans `.github/workflows/ci.yml`. Aucun résultat GitHub Actions n'est présumé sans
+> lecture de l'exécution correspondante dans l'onglet **Actions** du dépôt.
+
+Le profil étudiant permet de modifier le nom affiché et consulter les recharges. Le centre de notifications
+lit les événements Cloud Functions issus des commandes et recharges réelles ; aucune notification n'est
+préremplie en mode démo. Le gérant dispose d'une liste des commandes récentes et de leurs tickets.
+Les notifications nécessitent le déploiement des fonctions Firebase (`firebase deploy --only functions`).
+
+## Identité visuelle et authentification
+
+Le logo produit est conservé à sa source, puis embarqué sous `assets/branding/abinci-logo.png`.
+Les écrans de démarrage, connexion et inscription ainsi que les icônes Android utilisent cette identité.
+La palette indigo/violette est centralisée dans `lib/core/theme/app_theme.dart`.
+
+La récupération du mot de passe est accessible depuis la connexion. Firebase Authentication envoie le lien
+avec `sendPasswordResetEmail()` ; l'écran confirme la demande sans révéler si l'adresse correspond à un compte.
+Configurez l'expéditeur, le nom du produit, le domaine autorisé et le modèle de réinitialisation dans
+**Firebase Console → Authentication → Templates** avant une livraison (voir `docs/FIREBASE_SETUP.md`).

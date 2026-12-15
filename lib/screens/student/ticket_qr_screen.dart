@@ -37,7 +37,7 @@ class _TicketQrScreenState extends State<TicketQrScreen> {
               padding: const EdgeInsets.all(20),
               child: MessageCard(
                 icon: Icons.cloud_off_outlined,
-                color: AppColors.accent,
+                color: AppColors.error,
                 message: snapshot.error.toString(),
               ),
             );

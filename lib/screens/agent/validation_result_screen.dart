@@ -85,7 +85,7 @@ class _ValidationResultScreenState extends State<ValidationResultScreen> {
           padding: const EdgeInsets.all(20),
           child: MessageCard(
             icon: Icons.cloud_off_outlined,
-            color: AppColors.accent,
+            color: AppColors.error,
             message: _error!,
             action: FilledButton(
               onPressed: _verify,
@@ -97,8 +97,11 @@ class _ValidationResultScreenState extends State<ValidationResultScreen> {
       return const LoadingBox();
     }
 
-    final ok = check.ok;
-    final color = ok ? AppColors.primary : AppColors.accent;
+    final color = switch (check.verdict) {
+      TicketVerdict.valide => AppColors.secondary,
+      TicketVerdict.servi => AppColors.success,
+      _ => AppColors.error,
+    };
     final icon = switch (check.verdict) {
       TicketVerdict.valide => Icons.verified_outlined,
       TicketVerdict.servi => Icons.check_circle,
@@ -166,7 +169,7 @@ class _ValidationResultScreenState extends State<ValidationResultScreen> {
           const SizedBox(height: 14),
           MessageCard(
             icon: Icons.error_outline,
-            color: AppColors.accent,
+            color: AppColors.error,
             message: _error!,
           ),
         ],

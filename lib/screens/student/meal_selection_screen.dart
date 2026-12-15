@@ -23,6 +23,17 @@ class MealSelectionScreen extends StatelessWidget {
         stream: auth.utilisateurStream,
         initialData: auth.utilisateurCourant,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: MessageCard(
+                icon: Icons.cloud_off_outlined,
+                color: AppColors.error,
+                message: userMessage(snapshot.error!),
+              ),
+            );
+          }
+          if (!snapshot.hasData) return const LoadingBox();
           final solde = snapshot.data?.solde ?? 0;
           final suffisant = solde >= menu.prix;
           final peutCommander = menu.disponible && suffisant;
@@ -81,14 +92,14 @@ class MealSelectionScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 const MessageCard(
                   icon: Icons.block,
-                  color: AppColors.accent,
+                  color: AppColors.error,
                   message: 'Ce repas est épuisé ou indisponible.',
                 ),
               ] else if (!suffisant) ...[
                 const SizedBox(height: 16),
                 MessageCard(
                   icon: Icons.account_balance_wallet_outlined,
-                  color: AppColors.accent,
+                  color: AppColors.warning,
                   message:
                       'Solde insuffisant : il vous manque ${formatFcfa(menu.prix - solde)}. Rechargez auprès du gérant.',
                 ),

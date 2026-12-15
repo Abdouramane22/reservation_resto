@@ -237,7 +237,7 @@ class _MenuFormScreenState extends State<MenuFormScreen> {
                   const SizedBox(height: 8),
                   MessageCard(
                     icon: Icons.error_outline,
-                    color: AppColors.accent,
+                    color: AppColors.error,
                     message: _error!,
                   ),
                 ],

@@ -2,14 +2,14 @@
 
 ## CI
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main` or `feat/logic`, pushes to either branch,
-and as a reusable workflow in the release pipeline. It uses Flutter 3.47.7 (bundled Dart 3.13.5), Java 21,
+`.github/workflows/ci.yml` runs for pull requests targeting `main` or `feat/logic`, pushes to `main` and
+`feat/*` branches, through manual `workflow_dispatch`, and as a reusable workflow in the release pipeline.
+It uses Flutter 3.47.7 (bundled Dart 3.13.5), Java 21,
 and Node.js 22. This pinned Flutter release meets the Dart SDK constraint declared by `pubspec.yaml`
 (`^3.13.5`); `flutter pub get` enforces it during the job. The workflow then formats/analyzes/tests Dart,
 checks Firebase configuration, tests Firestore rules in the Emulator Suite, and builds/uploads a debug APK.
 It also fails if `flutter pub get` changes the committed `pubspec.lock`, and uploads the resolved lockfile as
-`abinci-pubspec-lock` even when that check fails. The current lockfile predates the Firebase dependencies;
-after the first successful dependency resolution, review that artifact and commit its contents before treating
+`abinci-pubspec-lock` even when that check fails. Review the CI result and lockfile artifact before treating
 CI as green or tagging a release.
 
 The debug APK is attached to the successful run as `abinci-debug-apk` for 14 days. Open the run under the

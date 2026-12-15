@@ -88,6 +88,18 @@ class FakeOrderService implements OrderService {
   }
 
   @override
+  Stream<List<OrderModel>> commandesGestion({int limite = 100}) {
+    if (backend.session.value?.role != UserRole.manager) {
+      return Stream<List<OrderModel>>.error(AppException.permissionDenied());
+    }
+    return backend.orders.stream.map((all) {
+      final list = [...all]
+        ..sort((a, b) => b.dateCommande.compareTo(a.dateCommande));
+      return list.take(limite).toList();
+    });
+  }
+
+  @override
   Stream<TicketModel?> ticket(String ticketId) =>
       backend.tickets.stream.map((all) {
         for (final t in all) {

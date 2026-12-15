@@ -1,9 +1,11 @@
+import 'package:abinci/core/errors/app_exception.dart';
 import 'package:abinci/main.dart';
 import 'package:abinci/screens/auth/login_screen.dart';
 import 'package:abinci/services/app_services.dart';
 import 'package:abinci/services/fake_auth_service.dart';
 import 'package:abinci/services/fake_backend.dart';
 import 'package:abinci/services/fake_menu_service.dart';
+import 'package:abinci/services/fake_notification_service.dart';
 import 'package:abinci/services/fake_order_service.dart';
 import 'package:abinci/services/fake_stats_service.dart';
 import 'package:abinci/services/fake_ticket_service.dart';
@@ -18,8 +20,23 @@ AppServices _services(FakeBackend b) => AppServices(
   order: FakeOrderService(backend: b),
   ticket: FakeTicketService(backend: b),
   stats: FakeStatsService(backend: b),
+  notification: FakeNotificationService(),
   demo: false,
 );
+
+class _ResetRecordingAuth extends FakeAuthService {
+  _ResetRecordingAuth() : super(backend: FakeBackend(latency: Duration.zero));
+
+  String? requestedEmail;
+  Object? failure;
+
+  @override
+  Future<void> reinitialiserMotDePasse(String email) async {
+    requestedEmail = email;
+    final error = failure;
+    if (error != null) throw error;
+  }
+}
 
 Future<void> _login(
   WidgetTester tester,
@@ -33,6 +50,56 @@ Future<void> _login(
 }
 
 void main() {
+  testWidgets('mot de passe oublié : envoi, confirmation et retour', (
+    tester,
+  ) async {
+    final auth = _ResetRecordingAuth();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
+      ),
+    );
+
+    await tester.tap(find.text('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'adresse-invalide');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(auth.requestedEmail, isNull);
+    expect(find.text('Adresse e-mail invalide'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), ' test@example.com ');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(auth.requestedEmail, 'test@example.com');
+    expect(find.textContaining('Si un compte existe'), findsOneWidget);
+
+    await tester.tap(find.text('Retour à la connexion'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connexion à votre espace'), findsOneWidget);
+  });
+
+  testWidgets('mot de passe oublié : affiche une erreur de service', (
+    tester,
+  ) async {
+    final auth = _ResetRecordingAuth()
+      ..failure = AppException.tooManyRequests();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
+      ),
+    );
+    await tester.tap(find.text('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'test@example.com');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Trop de tentatives. Réessayez plus tard.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'LoginScreen : identifiants invalides => message d\'erreur lisible',
     (tester) async {

@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/daily_stats.dart';
 import '../../models/user_model.dart';
 import '../../services/stats_service.dart';
 import '../../widgets/common_widgets.dart';
+import '../auth/profile_screen.dart';
+import '../shared/notifications_screen.dart';
 import 'menu_management_screen.dart';
+import 'orders_screen.dart';
 import 'recharges_history_screen.dart';
 import 'statistics_screen.dart';
 import 'students_screen.dart';
@@ -32,6 +36,7 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
   late final Stream<List<DailyStats>> _today;
   Timer? _timer;
   int? _available;
+  String? _availableError;
 
   @override
   void initState() {
@@ -54,9 +59,14 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
   Future<void> _refreshAvailable() async {
     try {
       final value = await _stats.repasDisponibles(DateTime.now());
-      if (mounted) setState(() => _available = value);
-    } catch (_) {
-      // Le compteur reste à sa dernière valeur ; l'erreur est visible ailleurs.
+      if (mounted) {
+        setState(() {
+          _available = value;
+          _availableError = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _availableError = userMessage(e));
     }
   }
 
@@ -72,6 +82,12 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
       appBar: AppBar(
         title: const AbinciAppBarTitle(suffix: 'Gérant'),
         actions: [
+          const NotificationButton(),
+          IconButton(
+            tooltip: 'Mon profil',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => _open(ProfileScreen(onLogout: widget.onLogout)),
+          ),
           IconButton(
             tooltip: 'Se déconnecter',
             icon: const Icon(Icons.logout),
@@ -87,6 +103,19 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
             title: 'Bonjour, ${widget.user.nom}',
             subtitle: 'Votre espace de gestion du restaurant universitaire.',
           ),
+          if (_availableError != null) ...[
+            const SizedBox(height: 12),
+            MessageCard(
+              icon: Icons.cloud_off_outlined,
+              color: AppColors.error,
+              message: _availableError!,
+              action: TextButton.icon(
+                onPressed: _refreshAvailable,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Réessayer'),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Text(
             "Aujourd'hui",
@@ -106,15 +135,25 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.7,
+                childAspectRatio: 1.45,
                 children: [
-                  _Kpi(label: 'Repas commandés', value: '${d.commandes}'),
-                  _Kpi(label: 'Repas servis', value: '${d.servis}'),
                   _Kpi(
-                    label: 'Repas disponibles',
-                    value: _available == null ? '…' : '$_available',
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Repas commandés',
+                    value: '${d.commandes}',
                   ),
                   _Kpi(
+                    icon: Icons.check_circle_outline,
+                    label: 'Repas servis',
+                    value: '${d.servis}',
+                  ),
+                  _Kpi(
+                    icon: Icons.restaurant_outlined,
+                    label: 'Repas disponibles',
+                    value: _available == null ? '—' : '$_available',
+                  ),
+                  _Kpi(
+                    icon: Icons.cancel_outlined,
                     label: 'Commandes annulées',
                     value: '${d.annulees}',
                     alert: d.annulees > 0,
@@ -130,6 +169,12 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
+          ToolTile(
+            icon: Icons.receipt_long_outlined,
+            title: 'Commandes et tickets',
+            subtitle: 'Consulter les commandes récentes et leurs tickets',
+            onTap: () => _open(const ManagerOrdersScreen()),
+          ),
           ToolTile(
             icon: Icons.restaurant_menu,
             title: 'Gestion des menus',
@@ -162,10 +207,16 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
 }
 
 class _Kpi extends StatelessWidget {
+  final IconData icon;
   final String label;
   final String value;
   final bool alert;
-  const _Kpi({required this.label, required this.value, this.alert = false});
+  const _Kpi({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.alert = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -176,12 +227,22 @@ class _Kpi extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: alert ? AppColors.accent : AppColors.primary,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: alert ? AppColors.error : AppColors.primary,
+                  ),
+                ),
+                Icon(
+                  icon,
+                  size: 19,
+                  color: alert ? AppColors.error : AppColors.secondary,
+                ),
+              ],
             ),
             const SizedBox(height: 2),
             Text(

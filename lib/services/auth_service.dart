@@ -11,4 +11,7 @@ abstract class AuthService {
   Stream<UserModel?> get utilisateurStream;
 
   Future<void> reinitialiserMotDePasse(String email);
+
+  /// Modifie uniquement le nom complet du compte connecté.
+  Future<void> modifierNom(String nom);
 }

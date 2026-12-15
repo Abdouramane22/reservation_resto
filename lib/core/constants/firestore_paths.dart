@@ -6,4 +6,5 @@ abstract final class FirestorePaths {
   static const tickets = 'tickets';
   static const recharges = 'recharges';
   static const stats = 'stats';
+  static const notifications = 'notifications';
 }
