@@ -60,6 +60,17 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
         stream: auth.utilisateurStream,
         initialData: auth.utilisateurCourant,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: MessageCard(
+                icon: Icons.cloud_off_outlined,
+                color: AppColors.error,
+                message: userMessage(snapshot.error!),
+              ),
+            );
+          }
+          if (!snapshot.hasData) return const LoadingBox();
           final solde = snapshot.data?.solde ?? 0;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -103,11 +114,20 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: AppColors.muted),
               ),
+              if (solde < menu.prix) ...[
+                const SizedBox(height: 16),
+                MessageCard(
+                  icon: Icons.account_balance_wallet_outlined,
+                  color: AppColors.warning,
+                  message:
+                      'Solde insuffisant : il vous manque ${formatFcfa(menu.prix - solde)}. Demandez une recharge au gérant.',
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 MessageCard(
                   icon: Icons.error_outline,
-                  color: AppColors.accent,
+                  color: AppColors.error,
                   message: _error!,
                 ),
               ],
@@ -116,7 +136,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                 label: 'Confirmer et payer',
                 icon: Icons.check_circle_outline,
                 loading: _loading,
-                onPressed: _confirm,
+                onPressed: solde >= menu.prix ? _confirm : null,
               ),
               const SizedBox(height: 10),
               SizedBox(

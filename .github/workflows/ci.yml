@@ -4,8 +4,9 @@ on:
   pull_request:
     branches: [main, feat/logic]
   push:
-    branches: [main, feat/logic]
+    branches: [main, 'feat/**']
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -53,6 +54,12 @@ jobs:
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      - name: Show Dart formatter diff
+        if: failure()
+        run: |
+          dart format .
+          git --no-pager diff -- '*.dart' | tee "$RUNNER_TEMP/dart-format.diff" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Analyze Flutter project
         run: flutter analyze
 
@@ -64,10 +71,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: firebase/package-lock.json
+          cache-dependency-path: |
+            firebase/package-lock.json
+            functions/package-lock.json
 
       - name: Install Firebase test dependencies
         working-directory: firebase
+        run: npm ci
+
+      - name: Install Cloud Functions dependencies
+        working-directory: functions
         run: npm ci
 
       - name: Verify Firebase configuration
@@ -77,6 +90,10 @@ jobs:
       - name: Run Firestore rules tests
         working-directory: firebase
         run: npm run test:rules
+
+      - name: Run Cloud Functions notification tests
+        working-directory: firebase
+        run: npm run test:notifications
 
       - name: Build debug APK
         run: flutter build apk --debug

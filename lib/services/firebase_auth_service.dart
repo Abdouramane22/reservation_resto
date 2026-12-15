@@ -79,13 +79,13 @@ class FirebaseAuthService implements AuthService {
   Future<void> _ensureProfile(User user) async {
     if (!_creating.add(user.uid)) return;
     try {
+      final registeringName = _registeringName?.trim();
+      if (registeringName == null || registeringName.isEmpty) {
+        throw AppException.notFound('Profil utilisateur');
+      }
       final email = (user.email ?? '').trim();
-      final chosen = (_registeringName ?? user.displayName ?? '').trim();
-      final nom = chosen.isNotEmpty
-          ? chosen
-          : (email.contains('@') ? email.split('@').first : 'Étudiant');
       await _db.collection(FirestorePaths.users).doc(user.uid).set({
-        'nom': nom,
+        'nom': registeringName,
         'email': email,
         'emailLower': email.toLowerCase(),
         'role': UserRole.student.name,
@@ -158,5 +158,22 @@ class FirebaseAuthService implements AuthService {
     return NetworkGuard.run(
       () => _auth.sendPasswordResetEmail(email: email.trim()),
     );
+  }
+
+  @override
+  Future<void> modifierNom(String nom) {
+    final currentUser = _auth.currentUser;
+    if (currentUser == null) throw AppException.unauthenticated();
+    final normalized = nom.trim();
+    if (normalized.isEmpty || normalized.length > 80) {
+      throw AppException.invalidInput(
+        'Le nom complet doit contenir entre 1 et 80 caractères.',
+      );
+    }
+    return NetworkGuard.run(() async {
+      await _db.collection(FirestorePaths.users).doc(currentUser.uid).update({
+        'nom': normalized,
+      });
+    });
   }
 }

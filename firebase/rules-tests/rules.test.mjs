@@ -134,6 +134,32 @@ async function scan(db, agentUid, token, tamper = {}) {
 
 // =============================================================================
 describe('Profils et rôles', () => {
+  it('un utilisateur peut uniquement modifier son nom affiché', async () => {
+    const db = as('stu1');
+    await assertSucceeds(updateDoc(doc(db, 'users/stu1'), { nom: 'Nouveau nom' }));
+    await assertFails(updateDoc(doc(db, 'users/stu1'), { nom: ' ' }));
+    await assertFails(updateDoc(doc(db, 'users/stu1'), { nom: 'x'.repeat(81) }));
+    await assertFails(updateDoc(doc(db, 'users/stu1'), { email: 'other@test.com' }));
+    await assertFails(updateDoc(doc(db, 'users/stu1'), { nom: 'Autre', role: 'manager' }));
+  });
+
+  it('les notifications sont privées et seul le propriétaire peut les marquer lues', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/stu1/notifications/n1'), {
+        title: 'Commande confirmée', body: 'Ticket prêt', category: 'order',
+        createdAt: serverTimestamp(), lu: false,
+      });
+    });
+    const owner = as('stu1');
+    await assertSucceeds(getDoc(doc(owner, 'users/stu1/notifications/n1')));
+    await assertSucceeds(getDocs(collection(owner, 'users/stu1/notifications')));
+    await assertFails(getDoc(doc(as('stu2'), 'users/stu1/notifications/n1')));
+    await assertSucceeds(updateDoc(doc(owner, 'users/stu1/notifications/n1'), { lu: true }));
+    await assertFails(updateDoc(doc(owner, 'users/stu1/notifications/n1'), { title: 'Altéré' }));
+    await assertFails(setDoc(doc(owner, 'users/stu1/notifications/client'), { title: 'Faux' }));
+    await assertFails(deleteDoc(doc(owner, 'users/stu1/notifications/n1')));
+  });
+
   it('un nouvel utilisateur crée son profil étudiant (solde 0)', async () => {
     const db = as('nouveau', 'nouveau@test.com');
     await assertSucceeds(setDoc(doc(db, 'users/nouveau'), {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/errors/app_exception.dart';
 import '../core/theme/app_theme.dart';
+import 'abinci_brand.dart';
 
 /// Logo + nom de l'application (titre d'AppBar, identique à l'accueil étudiant).
 class AbinciAppBarTitle extends StatelessWidget {
@@ -13,19 +14,7 @@ class AbinciAppBarTitle extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(
-            Icons.restaurant_menu,
-            color: Colors.white,
-            size: 20,
-          ),
-        ),
+        const AbinciBrand(size: 38),
         const SizedBox(width: 10),
         Text(
           suffix == null ? 'ABINCI' : 'ABINCI · $suffix',
@@ -63,7 +52,7 @@ class MessageCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -102,8 +91,8 @@ class StatusPill extends StatelessWidget {
   });
 
   const StatusPill.error(this.label, {super.key})
-    : color = AppColors.accent,
-      background = AppColors.accentLight;
+    : color = AppColors.error,
+      background = AppColors.errorLight;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -144,7 +133,7 @@ class StreamBody<T> extends StatelessWidget {
           return MessageCard(
             icon: Icons.cloud_off_outlined,
             message: userMessage(snapshot.error!),
-            color: AppColors.accent,
+            color: AppColors.error,
           );
         }
         if (!snapshot.hasData) return const LoadingBox();
@@ -264,7 +253,7 @@ Future<bool> confirmDialog(
         ),
         FilledButton(
           style: destructive
-              ? FilledButton.styleFrom(backgroundColor: AppColors.accent)
+              ? FilledButton.styleFrom(backgroundColor: AppColors.error)
               : null,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmLabel),
@@ -281,12 +270,12 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: error ? AppColors.accent : null,
+        backgroundColor: error ? AppColors.error : null,
       ),
     );
 }
 
-/// En-tête coloré des espaces gérant / agent.
+/// En-tête compact des espaces gérant / agent.
 class HeaderCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -302,26 +291,42 @@ class HeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.white, size: 32),
-          const SizedBox(height: 18),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.accentLight,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: AppColors.secondary, size: 22),
           ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.lightBlue),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.muted, height: 1.4),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -349,7 +354,15 @@ class ToolTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppColors.accentLight,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(icon, color: AppColors.secondary, size: 21),
+        ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),

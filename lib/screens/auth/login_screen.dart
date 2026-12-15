@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/email_validator.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/abinci_brand.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
@@ -74,18 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: colors.primary,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.restaurant_menu,
-                            color: Colors.white,
-                          ),
-                        ),
+                        const AbinciBrand(size: 48),
                         const SizedBox(width: 12),
                         Text(
                           'ABINCI',
@@ -121,12 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         hintText: 'prenom.nom@emig.ne',
                         prefixIcon: Icon(Icons.mail_outline),
                       ),
-                      validator: (v) {
-                        final value = v?.trim() ?? '';
-                        if (value.isEmpty) return 'Entrez votre email';
-                        if (!value.contains('@')) return 'Email invalide';
-                        return null;
-                      },
+                      validator: validateEmail,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(

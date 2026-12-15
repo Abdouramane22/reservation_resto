@@ -11,6 +11,7 @@ async function readJson(file) {
 }
 
 const firebaseConfig = await readJson(path.join(rootDir, 'firebase.json'));
+const functionsPackage = await readJson(path.join(rootDir, 'functions/package.json'));
 const indexes = await readJson(path.join(rootDir, 'firestore.indexes.json'));
 const example = await readJson(path.join(firebaseDir, 'env.example.json'));
 const packageJson = await readJson(path.join(firebaseDir, 'package.json'));
@@ -21,6 +22,12 @@ if (firebaseConfig.firestore?.rules !== 'firestore.rules') {
 if (firebaseConfig.firestore?.indexes !== 'firestore.indexes.json') {
   throw new Error('firebase.json must point to firestore.indexes.json');
 }
+if (firebaseConfig.functions?.source !== 'functions' ||
+    functionsPackage.engines?.node !== '22') {
+  throw new Error('Firebase Functions must use the functions source and Node.js 22');
+}
+await access(path.join(rootDir, 'functions/index.js'));
+await access(path.join(rootDir, 'functions/package-lock.json'));
 for (const file of [firebaseConfig.firestore.rules, firebaseConfig.firestore.indexes]) {
   await access(path.join(rootDir, file));
 }
@@ -39,6 +46,9 @@ for (const key of [
 }
 if (!packageJson.scripts?.['test:rules']) {
   throw new Error('firebase/package.json is missing the test:rules script');
+}
+if (!packageJson.scripts?.['test:notifications']) {
+  throw new Error('firebase/package.json is missing the test:notifications script');
 }
 if (firebaseConfig.emulators?.firestore?.port !== 8080 ||
     firebaseConfig.emulators?.auth?.port !== 9099) {

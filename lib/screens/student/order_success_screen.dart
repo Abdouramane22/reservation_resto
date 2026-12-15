@@ -29,7 +29,7 @@ class OrderSuccessScreen extends StatelessWidget {
                 child: Icon(
                   Icons.check_circle,
                   size: 84,
-                  color: AppColors.primary,
+                  color: AppColors.success,
                 ),
               ),
               const SizedBox(height: 16),

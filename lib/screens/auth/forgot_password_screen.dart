@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/email_validator.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/common_widgets.dart';
 
@@ -9,11 +10,13 @@ import '../../widgets/common_widgets.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   final AuthService authService;
   final String initialEmail;
+  final String returnLabel;
 
   const ForgotPasswordScreen({
     super.key,
     required this.authService,
     this.initialEmail = '',
+    this.returnLabel = 'Retour à la connexion',
   });
 
   @override
@@ -83,12 +86,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (_sent)
+                    if (_sent) ...[
                       const MessageCard(
                         icon: Icons.mark_email_read_outlined,
                         message: 'Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé. Pensez à vérifier vos courriers indésirables.',
-                      )
-                    else ...[
+                      ),
+                      const SizedBox(height: 20),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.arrow_back),
+                        label: Text(widget.returnLabel),
+                      ),
+                    ] else ...[
                       TextFormField(
                         controller: _emailCtrl,
                         keyboardType: TextInputType.emailAddress,
@@ -96,18 +105,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           labelText: 'Adresse e-mail',
                           prefixIcon: Icon(Icons.mail_outline),
                         ),
-                        validator: (v) {
-                          final value = v?.trim() ?? '';
-                          if (value.isEmpty) return 'Entrez votre email';
-                          if (!value.contains('@')) return 'Email invalide';
-                          return null;
-                        },
+                        validator: validateEmail,
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
                         Text(
                           _error!,
-                          style: const TextStyle(color: AppColors.accent),
+                          style: const TextStyle(color: AppColors.error),
                           textAlign: TextAlign.center,
                         ),
                       ],

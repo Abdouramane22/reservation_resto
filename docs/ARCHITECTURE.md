@@ -32,6 +32,7 @@ Firestore (menus, solde, historique, ticket).
 | `tickets/{qrToken}` | `commandeId`, `studentId`, `qrToken`, `statut` (`active`\|`used`\|`cancelled`\|`expired`), copies `nomPlat`/`service`/`dateService`/`reference`, `creeLe`, `usedAt`, `scannePar` | étudiant (création) ; agent/gérant (`active`→`used`) |
 | `recharges/{id}` | `studentId`, `studentNom`, `managerId`, `montant`, `date`, `type` | gérant, création seule (journal immuable) |
 | `stats/{yyyy-MM-dd}` | `dateKey`, `servis`, `servisMidi`, `servisSoir`, `lastTicketId`, `maj` | agent/gérant, incrément lié à un ticket |
+| `users/{uid}/notifications/{id}` | `title`, `body`, `category`, `destinationType`, `destinationId`, `createdAt`, `lu` | Cloud Functions Admin crée depuis commandes/recharges ; propriétaire marque lue |
 
 Décisions :
 - **Montants** : entiers FCFA (aucun `double`).
@@ -85,7 +86,12 @@ La vérification du rôle dans Flutter n'est **pas** une mesure de sécurité : 
 | Tickets non énumérables | UUID v4 ; l'agent peut lire un ticket par id mais ne liste que ses propres validations |
 | Statistiques cohérentes | un incrément exige un ticket `active` du jour passé à `used` dans la même transaction |
 
-Les règles sont testables avec l'émulateur : `firebase/rules-tests/rules.test.mjs` (54 cas).
+Les règles sont testables avec l'émulateur : `firebase/rules-tests/rules.test.mjs` (57 cas).
+
+Les fonctions `functions/index.js` créent une notification après une vraie commande ou recharge, et lors
+du passage d'une commande à un statut suivi. Elles écrivent via le SDK Admin dans le sous-ensemble privé
+du compte concerné ; les clients ne peuvent que lire leur propre flux et passer `lu` à `true`. Le déploiement
+des notifications nécessite `firebase deploy --only functions`.
 
 ## 5. Limites connues (à citer dans le rapport)
 

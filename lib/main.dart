@@ -11,6 +11,7 @@ import 'screens/auth/auth_gate.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/menu_service.dart';
+import 'services/notification_service.dart';
 import 'services/order_service.dart';
 import 'services/stats_service.dart';
 import 'services/ticket_service.dart';
@@ -62,6 +63,7 @@ class AbinciApp extends StatelessWidget {
         Provider<OrderService>.value(value: services.order),
         Provider<TicketService>.value(value: services.ticket),
         Provider<StatsService>.value(value: services.stats),
+        Provider<NotificationService>.value(value: services.notification),
       ],
       child: MaterialApp(
         title: 'ABINCI',
