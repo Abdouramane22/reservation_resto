@@ -130,9 +130,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     InfoRow(label: 'Adresse e-mail', value: user.email),
                     InfoRow(label: 'Rôle', value: _roleLabel(user.role)),
                     const SizedBox(height: 8),
-                    Text('Identifiant du compte',
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(color: AppColors.muted)),
+                    Text(
+                      'Identifiant du compte',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: AppColors.muted),
+                    ),
                     const SizedBox(height: 4),
                     Row(
                       children: [

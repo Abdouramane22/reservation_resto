@@ -164,7 +164,8 @@ class FirestoreOrderService implements OrderService {
       return Stream<List<OrderModel>>.error(AppException.unauthenticated());
     }
     return mapStreamErrors(
-      _db.collection(FirestorePaths.commandes)
+      _db
+          .collection(FirestorePaths.commandes)
           .orderBy('dateCommande', descending: true)
           .limit(limite)
           .snapshots()

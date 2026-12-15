@@ -45,9 +45,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _error = null;
     });
     try {
-      await widget.authService.reinitialiserMotDePasse(
-        _emailCtrl.text.trim(),
-      );
+      await widget.authService.reinitialiserMotDePasse(_emailCtrl.text.trim());
       if (!mounted) return;
       setState(() => _sent = true);
     } catch (e) {

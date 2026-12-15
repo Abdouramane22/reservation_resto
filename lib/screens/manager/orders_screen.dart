@@ -70,8 +70,9 @@ class _ManagerOrdersScreenState extends State<ManagerOrdersScreen> {
                     child: ListTile(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              TicketQrScreen(ticketId: order.ticketId),
+                          builder: (_) => TicketQrScreen(
+                            ticketId: order.ticketId,
+                          ),
                         ),
                       ),
                       leading: Icon(
