@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/errors/app_exception.dart';
 import '../core/theme/app_theme.dart';
+import 'abinci_brand.dart';
 
 /// Logo + nom de l'application (titre d'AppBar, identique à l'accueil étudiant).
 class AbinciAppBarTitle extends StatelessWidget {
@@ -13,19 +14,7 @@ class AbinciAppBarTitle extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(
-            Icons.restaurant_menu,
-            color: Colors.white,
-            size: 20,
-          ),
-        ),
+        const AbinciBrand(size: 38),
         const SizedBox(width: 10),
         Text(
           suffix == null ? 'ABINCI' : 'ABINCI · $suffix',
