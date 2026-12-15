@@ -67,7 +67,7 @@ class _ManagerOrdersScreenState extends State<ManagerOrdersScreen> {
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 itemCount: filtered.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 6),
+                separatorBuilder: (_, _) => const SizedBox(height: 6),
                 itemBuilder: (context, index) {
                   final order = filtered[index];
                   return Card(

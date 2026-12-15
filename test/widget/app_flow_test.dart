@@ -144,9 +144,10 @@ void main() {
     await tester.pumpWidget(AbinciApp(services: services));
     await tester.pumpAndSettle();
 
-    // Étudiant : barre de navigation à 3 onglets.
+    // Étudiant : espace étudiant avec navigation vers les menus.
     await _login(tester, 'etudiant@test.com');
-    expect(find.text('Mes tickets'), findsOneWidget);
+    expect(find.text('Accueil'), findsOneWidget);
+    expect(find.text('Menus du jour'), findsOneWidget);
 
     // Déconnexion => retour à l'écran de connexion.
     await services.auth.deconnecter();

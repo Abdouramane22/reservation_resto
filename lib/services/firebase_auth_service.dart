@@ -79,13 +79,13 @@ class FirebaseAuthService implements AuthService {
   Future<void> _ensureProfile(User user) async {
     if (!_creating.add(user.uid)) return;
     try {
+      final registeringName = _registeringName?.trim();
+      if (registeringName == null || registeringName.isEmpty) {
+        throw AppException.notFound('Profil utilisateur');
+      }
       final email = (user.email ?? '').trim();
-      final chosen = (_registeringName ?? user.displayName ?? '').trim();
-      final nom = chosen.isNotEmpty
-          ? chosen
-          : (email.contains('@') ? email.split('@').first : 'Étudiant');
       await _db.collection(FirestorePaths.users).doc(user.uid).set({
-        'nom': nom,
+        'nom': registeringName,
         'email': email,
         'emailLower': email.toLowerCase(),
         'role': UserRole.student.name,
