@@ -50,11 +50,15 @@ class _ManagerOrdersScreenState extends State<ManagerOrdersScreen> {
             emptyIcon: Icons.receipt_long_outlined,
             emptyMessage: 'Aucune commande enregistrée.',
             builder: (context, orders) {
-              final filtered = orders.where((o) => switch (_filter) {
-                'À retirer' => o.aRetirer,
-                'Servies' => o.servie,
-                _ => true,
-              }).toList();
+              final filtered = orders
+                  .where(
+                    (o) => switch (_filter) {
+                      'À retirer' => o.aRetirer,
+                      'Servies' => o.servie,
+                      _ => true,
+                    },
+                  )
+                  .toList();
               if (filtered.isEmpty) {
                 return const Center(
                   child: Text('Aucune commande dans cette vue.'),
@@ -70,9 +74,8 @@ class _ManagerOrdersScreenState extends State<ManagerOrdersScreen> {
                     child: ListTile(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => TicketQrScreen(
-                            ticketId: order.ticketId,
-                          ),
+                          builder: (_) =>
+                              TicketQrScreen(ticketId: order.ticketId),
                         ),
                       ),
                       leading: Icon(

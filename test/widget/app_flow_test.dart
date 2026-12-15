@@ -50,57 +50,55 @@ Future<void> _login(
 }
 
 void main() {
-  testWidgets(
-    'mot de passe oublié : envoi, confirmation et retour',
-    (tester) async {
-      final auth = _ResetRecordingAuth();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
-        ),
-      );
+  testWidgets('mot de passe oublié : envoi, confirmation et retour', (
+    tester,
+  ) async {
+    final auth = _ResetRecordingAuth();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
+      ),
+    );
 
-      await tester.tap(find.text('Mot de passe oublié ?'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'adresse-invalide');
-      await tester.tap(find.text('Envoyer le lien'));
-      await tester.pumpAndSettle();
-      expect(auth.requestedEmail, isNull);
-      expect(find.text('Adresse e-mail invalide'), findsOneWidget);
+    await tester.tap(find.text('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'adresse-invalide');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(auth.requestedEmail, isNull);
+    expect(find.text('Adresse e-mail invalide'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextFormField), ' test@example.com ');
-      await tester.tap(find.text('Envoyer le lien'));
-      await tester.pumpAndSettle();
-      expect(auth.requestedEmail, 'test@example.com');
-      expect(find.textContaining('Si un compte existe'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), ' test@example.com ');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(auth.requestedEmail, 'test@example.com');
+    expect(find.textContaining('Si un compte existe'), findsOneWidget);
 
-      await tester.tap(find.text('Retour à la connexion'));
-      await tester.pumpAndSettle();
-      expect(find.text('Connexion à votre espace'), findsOneWidget);
-    },
-  );
+    await tester.tap(find.text('Retour à la connexion'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connexion à votre espace'), findsOneWidget);
+  });
 
-  testWidgets(
-    'mot de passe oublié : affiche une erreur de service',
-    (tester) async {
-      final auth = _ResetRecordingAuth()
-        ..failure = AppException.tooManyRequests();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
-        ),
-      );
-      await tester.tap(find.text('Mot de passe oublié ?'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'test@example.com');
-      await tester.tap(find.text('Envoyer le lien'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Trop de tentatives. Réessayez plus tard.'),
-        findsOneWidget,
-      );
-    },
-  );
+  testWidgets('mot de passe oublié : affiche une erreur de service', (
+    tester,
+  ) async {
+    final auth = _ResetRecordingAuth()
+      ..failure = AppException.tooManyRequests();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(authService: auth, onLoggedIn: (_) {}),
+      ),
+    );
+    await tester.tap(find.text('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'test@example.com');
+    await tester.tap(find.text('Envoyer le lien'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Trop de tentatives. Réessayez plus tard.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'LoginScreen : identifiants invalides => message d\'erreur lisible',

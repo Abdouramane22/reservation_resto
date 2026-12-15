@@ -89,8 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     if (_sent) ...[
                       const MessageCard(
                         icon: Icons.mark_email_read_outlined,
-                        message:
-                            'Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé. Pensez à vérifier vos courriers indésirables.',
+                        message: 'Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé. Pensez à vérifier vos courriers indésirables.',
                       ),
                       const SizedBox(height: 20),
                       OutlinedButton.icon(

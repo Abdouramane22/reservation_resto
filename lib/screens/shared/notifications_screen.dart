@@ -26,15 +26,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (!item.read) await _service.marquerLue(item.id);
       if (!mounted) return;
       final Widget? destination = switch (item.destinationType) {
-        'ticket' when item.destinationId != null =>
-          TicketQrScreen(ticketId: item.destinationId!),
+        'ticket' when item.destinationId != null => TicketQrScreen(
+          ticketId: item.destinationId!,
+        ),
         'recharges' => const RechargeHistoryScreen(),
         _ => null,
       };
       if (destination != null) {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => destination),
-        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => destination));
       }
     } catch (e) {
       if (mounted) showSnack(context, userMessage(e), error: true);
@@ -99,11 +99,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               trailing: item.read
                   ? null
-                  : const Icon(
-                      Icons.circle,
-                      size: 9,
-                      color: AppColors.primary,
-                    ),
+                  : const Icon(Icons.circle, size: 9, color: AppColors.primary),
             ),
           );
         },

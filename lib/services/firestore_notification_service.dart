@@ -17,10 +17,8 @@ class FirestoreNotificationService implements NotificationService {
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
 
-  CollectionReference<Map<String, dynamic>> _collection(String uid) => _db
-      .collection('users')
-      .doc(uid)
-      .collection('notifications');
+  CollectionReference<Map<String, dynamic>> _collection(String uid) =>
+      _db.collection('users').doc(uid).collection('notifications');
 
   @override
   Stream<List<AppNotification>> notifications({int limite = 50}) {
