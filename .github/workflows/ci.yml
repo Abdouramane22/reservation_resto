@@ -54,6 +54,12 @@ jobs:
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      - name: Show Dart formatter diff
+        if: failure()
+        run: |
+          dart format .
+          git --no-pager diff -- '*.dart' | tee "$RUNNER_TEMP/dart-format.diff" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Analyze Flutter project
         run: flutter analyze
 
