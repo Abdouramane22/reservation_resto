@@ -6,8 +6,7 @@ import '../../models/ticket_model.dart';
 
 class TicketScreen extends StatelessWidget {
   final OrderModel commande;
-  final TicketModel ticket;
-  const TicketScreen({super.key, required this.commande, required this.ticket});
+  const TicketScreen({super.key, required this.commande});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +21,10 @@ class TicketScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 color: Colors.white,
-                child: QrImageView(data: ticket.qrToken, size: 240),
+                child: QrImageView(
+                  data: '${TicketModel.payloadPrefix}${commande.ticketId}',
+                  size: 240,
+                ),
               ),
               const SizedBox(height: 24),
               Text(commande.nomPlat, style: texte.headlineSmall),
@@ -32,7 +34,7 @@ class TicketScreen extends StatelessWidget {
                 '${commande.prix.toStringAsFixed(0)} FCFA',
               ),
               const SizedBox(height: 12),
-              Chip(label: Text(ticket.used ? 'Déjà servi' : 'Valide')),
+              Chip(label: Text(commande.servie ? 'Déjà servi' : 'Valide')),
               const SizedBox(height: 8),
               const Text(
                 'Présentez ce code à l\'agent au comptoir.\n'

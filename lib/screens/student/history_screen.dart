@@ -16,22 +16,17 @@ class HistoryScreen extends StatelessWidget {
   String _date(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-  Future<void> _ouvrirTicket(BuildContext context, OrderModel c) async {
-    final ticket = await orderService.ticketDe(c.id);
-    if (ticket == null || !context.mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => TicketScreen(commande: c, ticket: ticket),
-      ),
-    );
+  void _ouvrirTicket(BuildContext context, OrderModel c) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => TicketScreen(commande: c)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Mes commandes')),
-      body: FutureBuilder<List<OrderModel>>(
-        future: orderService.historique(studentId),
+      body: StreamBuilder<List<OrderModel>>(
+        stream: orderService.historique(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(
@@ -54,7 +49,8 @@ class HistoryScreen extends StatelessWidget {
                 leading: const Icon(Icons.qr_code_2),
                 title: Text(c.nomPlat),
                 subtitle: Text(
-                  '${_date(c.date)} · ${c.service} · '
+                  '${_date(DateTime.tryParse(c.dateService) ?? c.dateCommande)} · '
+                  '${c.service} · '
                   '${c.prix.toStringAsFixed(0)} FCFA',
                 ),
                 trailing: Text(c.statut == 'servie' ? 'Servi' : 'À retirer'),

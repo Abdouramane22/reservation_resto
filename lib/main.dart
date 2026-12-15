@@ -1,88 +1,137 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
 
+import 'core/config/app_config.dart';
+import 'core/theme/app_theme.dart';
 import 'screens/auth/auth_gate.dart';
+import 'services/app_services.dart';
 import 'services/auth_service.dart';
-import 'services/fake_auth_service.dart';
-import 'services/fake_menu_service.dart';
-import 'services/fake_order_service.dart';
 import 'services/menu_service.dart';
 import 'services/order_service.dart';
+import 'services/stats_service.dart';
+import 'services/ticket_service.dart';
+import 'services/wallet_service.dart';
 
-void main() {
-  // Un seul endroit pour choisir les implémentations.
-  // Plus tard : FirebaseAuthService(), FirestoreMenuService(), ...
-  final fakeMenu = FakeMenuService();
-  final AuthService authService = FakeAuthService();
-  final MenuService menuService = fakeMenu;
-  final OrderService orderService = FakeOrderService(fakeMenu);
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(
-    MyApp(
-      authService: authService,
-      menuService: menuService,
-      orderService: orderService,
-    ),
-  );
+  // Mode démo : services en mémoire, aucune dépendance à Firebase.
+  if (AppConfig.useFakes) {
+    runApp(AbinciApp(services: AppServices.fake()));
+    return;
+  }
+
+  if (!AppConfig.firebaseConfigured) {
+    runApp(const ConfigurationErrorApp());
+    return;
+  }
+
+  try {
+    await Firebase.initializeApp(options: AppConfig.firebaseOptions);
+    if (AppConfig.useEmulator) {
+      FirebaseFirestore.instance.useFirestoreEmulator(
+        AppConfig.emulatorHost,
+        8080,
+      );
+      await FirebaseAuth.instance.useAuthEmulator(AppConfig.emulatorHost, 9099);
+    }
+  } catch (e) {
+    runApp(ConfigurationErrorApp(details: e.toString()));
+    return;
+  }
+
+  runApp(AbinciApp(services: AppServices.firebase()));
 }
 
-class MyApp extends StatelessWidget {
-  final AuthService authService;
-  final MenuService menuService;
-  final OrderService orderService;
+/// Les services sont créés une seule fois (dans `main`) puis exposés par Provider.
+class AbinciApp extends StatelessWidget {
+  final AppServices services;
+  const AbinciApp({super.key, required this.services});
 
-  const MyApp({
-    super.key,
-    required this.authService,
-    required this.menuService,
-    required this.orderService,
-  });
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider<AuthService>.value(value: services.auth),
+        Provider<MenuService>.value(value: services.menu),
+        Provider<WalletService>.value(value: services.wallet),
+        Provider<OrderService>.value(value: services.order),
+        Provider<TicketService>.value(value: services.ticket),
+        Provider<StatsService>.value(value: services.stats),
+      ],
+      child: MaterialApp(
+        title: 'ABINCI',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        locale: const Locale('fr'),
+        supportedLocales: const [Locale('fr'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: services.demo
+            ? (context, child) => Banner(
+                message: 'DÉMO',
+                location: BannerLocation.bottomStart,
+                child: child ?? const SizedBox.shrink(),
+              )
+            : null,
+        home: AuthGate(authService: services.auth, menuService: services.menu),
+      ),
+    );
+  }
+}
+
+/// Affiché quand ni Firebase ni le mode démo ne sont configurés.
+class ConfigurationErrorApp extends StatelessWidget {
+  final String? details;
+  const ConfigurationErrorApp({super.key, this.details});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Resto Ticket',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF177B61),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F7F5),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          centerTitle: false,
-        ),
-        cardTheme: const CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(16)),
-            side: BorderSide(color: Color(0xFFE1E7E3)),
+      theme: buildAppTheme(),
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ListView(
+              children: [
+                const Icon(
+                  Icons.settings_suggest_outlined,
+                  size: 40,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Configuration Firebase manquante',
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Renseignez les identifiants Firebase (firebase/env.json, voir docs/FIREBASE_SETUP.md) puis lancez :\n\n'
+                  'flutter run --dart-define-from-file=firebase/env.json\n\n'
+                  'Pour essayer l’application sans Firebase (données de démonstration) :\n\n'
+                  'flutter run --dart-define=USE_FAKES=true',
+                ),
+                if (details != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'Détail technique : $details',
+                    style: const TextStyle(color: AppColors.muted),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFD8E0DB)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFD8E0DB)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF177B61), width: 1.5),
-          ),
-        ),
-      ),
-      home: AuthGate(
-        authService: authService,
-        menuService: menuService,
-        orderService: orderService,
       ),
     );
   }
