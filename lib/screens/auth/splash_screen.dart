@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../widgets/abinci_brand.dart';
 
 /// Écran de démarrage (maquette 1) affiché pendant la restauration de session.
 class SplashScreen extends StatelessWidget {
@@ -13,19 +14,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Icon(
-                Icons.restaurant_menu,
-                color: Colors.white,
-                size: 40,
-              ),
-            ),
+            const AbinciBrand(size: 92),
             const SizedBox(height: 18),
             Text(
               'ABINCI',

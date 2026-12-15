@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/email_validator.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/common_widgets.dart';
 
@@ -96,18 +97,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           labelText: 'Adresse e-mail',
                           prefixIcon: Icon(Icons.mail_outline),
                         ),
-                        validator: (v) {
-                          final value = v?.trim() ?? '';
-                          if (value.isEmpty) return 'Entrez votre email';
-                          if (!value.contains('@')) return 'Email invalide';
-                          return null;
-                        },
+                        validator: validateEmail,
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
                         Text(
                           _error!,
-                          style: const TextStyle(color: AppColors.accent),
+                          style: const TextStyle(color: AppColors.error),
                           textAlign: TextAlign.center,
                         ),
                       ],

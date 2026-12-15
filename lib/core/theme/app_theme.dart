@@ -1,28 +1,38 @@
 import 'package:flutter/material.dart';
 
-/// Couleurs du design system ABINCI (maquettes Stitch).
+/// Palette ABINCI dérivée du logo (indigo profond et violet).
 abstract final class AppColors {
-  static const primary = Color(0xFF1A4B8C); // bleu institutionnel EMIG
-  static const navy = Color(0xFF102B50);
-  static const accent = Color(0xFFC6283D); // rouge institutionnel
-  static const accentLight = Color(0xFFFCEBED);
-  static const lightBlue = Color(0xFFEAF1FA);
-  static const ivory = Color(0xFFFCF9F4);
-  static const border = Color(0xFFD0D7E2);
-  static const text = Color(0xFF252B35);
-  static const muted = Color(0xFF737B87);
+  static const primary = Color(0xFF17145B);
+  static const navy = Color(0xFF101044);
+  static const secondary = Color(0xFF5425E8);
+  static const accent = secondary;
+  static const accentLight = Color(0xFFF0EDFF);
+  static const errorLight = Color(0xFFFFEEF0);
+  static const lightBlue = Color(0xFFF0EFFF);
+  static const ivory = Color(0xFFFAF9FF);
+  static const surface = Color(0xFFFFFFFF);
+  static const border = Color(0xFFE4E2EF);
+  static const text = Color(0xFF22213A);
+  static const muted = Color(0xFF77758A);
+  static const success = Color(0xFF247A52);
+  static const warning = Color(0xFF9A6500);
+  static const error = Color(0xFFB3263E);
 }
 
-/// Thème de l'application (repris à l'identique de la version d'Abdouramane).
 ThemeData buildAppTheme() {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: AppColors.secondary,
+    surface: AppColors.ivory,
+    error: AppColors.error,
+    brightness: Brightness.light,
+  );
   return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      surface: AppColors.ivory,
-      error: AppColors.accent,
-      brightness: Brightness.light,
-    ),
+    colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.ivory,
+    textTheme: ThemeData.light().textTheme.apply(
+      bodyColor: AppColors.text,
+      displayColor: AppColors.text,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.ivory,
       foregroundColor: AppColors.text,
@@ -30,23 +40,23 @@ ThemeData buildAppTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.surface,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.secondary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: AppColors.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(

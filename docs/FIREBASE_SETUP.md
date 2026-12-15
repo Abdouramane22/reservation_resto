@@ -97,3 +97,13 @@ En mode émulateur, aucune configuration réelle n'est nécessaire (projet `demo
 | `failed-precondition … index` | index composite en construction : `firebase deploy --only firestore:indexes` puis patienter |
 | Connexion impossible sur l'émulateur depuis un téléphone | `EMULATOR_HOST` doit être l'IP du PC ; le pare-feu doit autoriser les ports 8080 et 9099 |
 | Le compte est étudiant alors qu'il devrait être gérant | `role` modifié dans Firestore mais session non rafraîchie : le profil est écouté en temps réel, vérifiez le bon document `users/{uid}` |
+
+## 7. E-mail de réinitialisation du mot de passe
+
+Le lien « Mot de passe oublié ? » appelle `FirebaseAuth.sendPasswordResetEmail()` via le service
+d'authentification. Dans **Authentication → Templates → Password reset**, configurez le nom d'expéditeur,
+l'adresse de réponse et le texte en français. Vérifiez aussi dans **Authentication → Settings → Authorized
+domains** que le domaine de l'action est autorisé et configurez l'URL de retour de l'action e-mail adaptée
+à l'application. Firebase peut limiter les demandes répétées ; l'application affiche alors un message
+générique de nouvelle tentative plus tard. La confirmation dans l'application ne révèle pas si le compte
+existe. La livraison réelle des e-mails dépend du projet Firebase et doit être validée avec un compte de test.

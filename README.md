@@ -77,3 +77,14 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 > La configuration CI est dans `.github/workflows/ci.yml`. Les résultats disponibles sont ceux affichés
 > dans l'onglet **Actions** du dépôt ; aucun résultat GitHub Actions n'est présumé ici.
+
+## Identité visuelle et authentification
+
+Le logo produit est conservé à sa source, puis embarqué sous `assets/branding/abinci-logo.png`.
+Les écrans de démarrage, connexion et inscription ainsi que les icônes Android utilisent cette identité.
+La palette indigo/violette est centralisée dans `lib/core/theme/app_theme.dart`.
+
+La récupération du mot de passe est accessible depuis la connexion. Firebase Authentication envoie le lien
+avec `sendPasswordResetEmail()` ; l'écran confirme la demande sans révéler si l'adresse correspond à un compte.
+Configurez l'expéditeur, le nom du produit, le domaine autorisé et le modèle de réinitialisation dans
+**Firebase Console → Authentication → Templates** avant une livraison (voir `docs/FIREBASE_SETUP.md`).

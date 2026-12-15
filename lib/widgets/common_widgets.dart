@@ -102,8 +102,8 @@ class StatusPill extends StatelessWidget {
   });
 
   const StatusPill.error(this.label, {super.key})
-    : color = AppColors.accent,
-      background = AppColors.accentLight;
+    : color = AppColors.error,
+      background = AppColors.errorLight;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -144,7 +144,7 @@ class StreamBody<T> extends StatelessWidget {
           return MessageCard(
             icon: Icons.cloud_off_outlined,
             message: userMessage(snapshot.error!),
-            color: AppColors.accent,
+            color: AppColors.error,
           );
         }
         if (!snapshot.hasData) return const LoadingBox();
@@ -264,7 +264,7 @@ Future<bool> confirmDialog(
         ),
         FilledButton(
           style: destructive
-              ? FilledButton.styleFrom(backgroundColor: AppColors.accent)
+              ? FilledButton.styleFrom(backgroundColor: AppColors.error)
               : null,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmLabel),
@@ -281,7 +281,7 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: error ? AppColors.accent : null,
+        backgroundColor: error ? AppColors.error : null,
       ),
     );
 }

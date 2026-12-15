@@ -32,6 +32,7 @@ Firestore Emulator au premier lancement ; l'accès réseau au dépôt Google est
 | Fichier | Portée |
 |---|---|
 | `test/core/core_test.dart` | erreurs (`AppException`), clés de jour, UUID v4, références, formats |
+| `test/core/email_validator_test.dart` | validation des adresses e-mail des formulaires d'authentification |
 | `test/models/models_test.dart` | lecture des modèles (montants entiers, compatibilité ancien format, jeton QR, statut inconnu non utilisable) |
 | `test/services/business_rules_test.dart` | règles de commande (solde, stock, doublon, menu passé/désactivé), transitions de statut, évaluation d'un ticket (valide / déjà utilisé / annulé / invalide / incohérent), montants de recharge, validation de menu, recalcul du stock |
 | `test/services/fake_flow_test.dart` | parcours complets : connexion/inscription, commande (débit + stock + ticket), double commande, double soumission simultanée, solde insuffisant, stock épuisé, recharge, droits par rôle, publication de menus, validation unique d'un ticket, deux agents simultanés, statistiques cohérentes |
@@ -47,10 +48,10 @@ Firestore, mettez à jour le test correspondant.
 | Vérification | Résultat |
 |---|---|
 | Flutter format/analyze/tests/build | Résultats à consulter dans Actions ; pas exécutés sur l'hôte de développement |
-| Node.js / npm | `node --version` = v22.23.2 ; `npm --version` = 10.9.8 |
-| Dépendances Firebase | `npm ci --no-audit --no-fund --fetch-retries=0 --fetch-timeout=30000` réussi (856 paquets installés) |
-| Syntaxe Node / JSON / YAML / `npm run check:config` | Réussis localement |
-| `npm run test:rules` | Échec de démarrage de l'émulateur : le système a refusé l'ouverture du port loopback 8080 (`listen EPERM` / port déclaré indisponible). À relancer dans GitHub Actions. |
+| Node.js / npm | Non disponibles dans l'environnement courant (`node` introuvable) |
+| Dépendances Firebase et scripts npm | Non exécutés dans l'environnement courant |
+| Syntaxe JSON / configuration Firebase | À vérifier par `npm run check:config` en CI |
+| `npm run test:rules` | Non exécuté dans l'environnement courant ; à vérifier dans GitHub Actions |
 | Services Firebase contre un vrai Firestore / Auth | Non couverts : les tests automatisés utilisent l'émulateur |
 
 ## 4. Recette manuelle de bout en bout (émulateur ou projet réel)

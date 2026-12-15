@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/email_validator.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/abinci_brand.dart';
 
 class RegisterScreen extends StatefulWidget {
   final AuthService authService;
@@ -73,6 +75,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Center(child: AbinciBrand(size: 76)),
+                    const SizedBox(height: 16),
                     Text(
                       'Inscription étudiant',
                       style: Theme.of(context).textTheme.headlineSmall
@@ -107,12 +111,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         hintText: 'prenom.nom@emig.ne',
                         prefixIcon: Icon(Icons.mail_outline),
                       ),
-                      validator: (v) {
-                        final value = v?.trim() ?? '';
-                        if (value.isEmpty) return 'Entrez votre email';
-                        if (!value.contains('@')) return 'Email invalide';
-                        return null;
-                      },
+                      validator: validateEmail,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
