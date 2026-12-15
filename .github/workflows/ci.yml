@@ -65,10 +65,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: firebase/package-lock.json
+          cache-dependency-path: |
+            firebase/package-lock.json
+            functions/package-lock.json
 
       - name: Install Firebase test dependencies
         working-directory: firebase
+        run: npm ci
+
+      - name: Install Cloud Functions dependencies
+        working-directory: functions
         run: npm ci
 
       - name: Verify Firebase configuration
@@ -78,6 +84,10 @@ jobs:
       - name: Run Firestore rules tests
         working-directory: firebase
         run: npm run test:rules
+
+      - name: Run Cloud Functions notification tests
+        working-directory: firebase
+        run: npm run test:notifications
 
       - name: Build debug APK
         run: flutter build apk --debug

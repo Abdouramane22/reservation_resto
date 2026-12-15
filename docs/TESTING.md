@@ -20,8 +20,10 @@ flutter build apk --debug
 ```bash
 cd firebase
 npm ci
+cd ../functions && npm ci && cd ../firebase
 npm run check:config
 npm run test:rules
+npm run test:notifications
 ```
 
 Ces tests n'utilisent pas de vrai projet Firebase ni de secrets de production. Le CLI télécharge le binaire
@@ -39,6 +41,7 @@ Firestore Emulator au premier lancement ; l'accès réseau au dépôt Google est
 | `test/widget/app_flow_test.dart` | écran de connexion (erreur lisible), routage par rôle, déconnexion, restauration de session |
 | `test/widget/menu_tile_test.dart` | affichage prix / stock / épuisé / désactivé |
 | `firebase/rules-tests/rules.test.mjs` | règles Firestore : profils, rôles, menus, commandes (falsifications de prix, de stock, de débit), recharges, tickets (réutilisation, validation par un étudiant), statistiques, accès par défaut |
+| `functions/test/notifications.test.js` | contenu des notifications issu des données métier et déclencheurs testés sur Firestore Emulator |
 
 Les transactions des tests de règles reproduisent celles de l'application : si vous modifiez un service
 Firestore, mettez à jour le test correspondant.
@@ -50,7 +53,8 @@ Firestore, mettez à jour le test correspondant.
 | Flutter format/analyze/tests/build | Non exécutés : Flutter et Dart absents de cet environnement |
 | Node.js / npm | Node v22.23.2 et npm 10.9.8 via NVM ; chemin ajouté uniquement aux commandes, aucun réglage système modifié |
 | `npm run check:config` | Réussi localement |
-| `npm run test:rules` | Réussi sur Firestore Emulator : 55 tests, 0 échec. L'émulateur a dû être lancé hors du bac à sable car celui-ci interdisait les ports loopback. |
+| `npm run test:rules` | Réussi sur Firestore Emulator : 57 tests, 0 échec. L'émulateur a dû être lancé hors du bac à sable car celui-ci interdisait les ports loopback. |
+| `npm run test:notifications` | Réussi sur Firestore + Functions Emulator : 3 tests, 0 échec (payloads, commande, recharge). |
 | Statut GitHub Actions | Non consulté : jeton `gh` invalide et API GitHub inaccessible depuis cet environnement |
 | Services Firebase contre un vrai Firestore / Auth | Non couverts : les tests automatisés utilisent l'émulateur |
 

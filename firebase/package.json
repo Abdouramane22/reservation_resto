@@ -6,6 +6,7 @@
   "scripts": {
     "check:config": "node tools/check-config.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-abinci \"node --test rules-tests/*.test.mjs\"",
+    "test:notifications": "firebase emulators:exec --only firestore,functions --project demo-abinci \"npm --prefix ../functions run test:emulator\"",
     "emulators": "firebase emulators:start --project demo-abinci",
     "set-role": "node tools/set-role.mjs",
     "seed": "node tools/seed-emulator.mjs"
