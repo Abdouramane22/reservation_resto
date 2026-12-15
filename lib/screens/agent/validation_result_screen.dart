@@ -97,8 +97,11 @@ class _ValidationResultScreenState extends State<ValidationResultScreen> {
       return const LoadingBox();
     }
 
-    final ok = check.ok;
-    final color = ok ? AppColors.primary : AppColors.error;
+    final color = switch (check.verdict) {
+      TicketVerdict.valide => AppColors.secondary,
+      TicketVerdict.servi => AppColors.success,
+      _ => AppColors.error,
+    };
     final icon = switch (check.verdict) {
       TicketVerdict.valide => Icons.verified_outlined,
       TicketVerdict.servi => Icons.check_circle,

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../models/menu_model.dart';
 import '../../models/user_model.dart';
 import '../../services/menu_service.dart';
+import '../../widgets/common_widgets.dart';
 import 'meal_selection_screen.dart';
 
 class StudentHomeScreen extends StatelessWidget {
@@ -19,35 +22,9 @@ class StudentHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.restaurant_menu,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'ABINCI',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1,
-              ),
-            ),
-          ],
-        ),
+        title: const AbinciAppBarTitle(),
         actions: [
           IconButton(
             tooltip: 'Se déconnecter',
@@ -65,7 +42,7 @@ class StudentHomeScreen extends StatelessWidget {
               Text(
                 'Restaurant universitaire de l’EMIG',
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.onSurfaceVariant),
+                    ?.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 4),
               Text(
@@ -144,7 +121,7 @@ class _SoldeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A4B8C),
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -166,7 +143,7 @@ class _SoldeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${user.solde.toStringAsFixed(0)} FCFA',
+            formatFcfa(user.solde),
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
@@ -207,23 +184,13 @@ class _MenuMessage extends StatelessWidget {
   const _MenuMessage({required this.icon, required this.message});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD0D7E2)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28),
-          const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MessageCard(
+    icon: icon,
+    message: message,
+    color: icon == Icons.cloud_off_outlined
+        ? AppColors.error
+        : AppColors.secondary,
+  );
 }
 
 class _SectionTitle extends StatelessWidget {

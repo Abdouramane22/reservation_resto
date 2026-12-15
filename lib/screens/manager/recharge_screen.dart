@@ -144,7 +144,7 @@ class _RechargeScreenState extends State<RechargeScreen> {
             const SizedBox(height: 14),
             MessageCard(
               icon: Icons.error_outline,
-              color: AppColors.accent,
+              color: AppColors.error,
               message: _error!,
             ),
           ],
