@@ -168,7 +168,11 @@ class FirestoreOrderService implements OrderService {
           .orderBy('dateCommande', descending: true)
           .limit(limite)
           .snapshots()
-          .map((snap) => snap.docs.map((d) => OrderModel.fromMap(d.id, d.data())).toList()),
+          .map(
+            (snap) => snap.docs
+                .map((d) => OrderModel.fromMap(d.id, d.data()))
+                .toList(),
+          ),
     );
   }
 

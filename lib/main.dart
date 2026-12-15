@@ -11,11 +11,11 @@ import 'screens/auth/auth_gate.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/menu_service.dart';
+import 'services/notification_service.dart';
 import 'services/order_service.dart';
 import 'services/stats_service.dart';
 import 'services/ticket_service.dart';
 import 'services/wallet_service.dart';
-import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

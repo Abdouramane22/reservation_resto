@@ -6,8 +6,8 @@ import '../../models/menu_model.dart';
 import '../../models/user_model.dart';
 import '../../services/menu_service.dart';
 import '../../widgets/common_widgets.dart';
-import 'meal_selection_screen.dart';
 import '../shared/notifications_screen.dart';
+import 'meal_selection_screen.dart';
 
 class StudentHomeScreen extends StatelessWidget {
   final UserModel user;

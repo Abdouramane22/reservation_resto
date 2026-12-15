@@ -26,7 +26,9 @@ class FirestoreNotificationService implements NotificationService {
   Stream<List<AppNotification>> notifications({int limite = 50}) {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {
-      return Stream<List<AppNotification>>.error(AppException.unauthenticated());
+      return Stream<List<AppNotification>>.error(
+        AppException.unauthenticated(),
+      );
     }
     return mapStreamErrors(
       _collection(uid)

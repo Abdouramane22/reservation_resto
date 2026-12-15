@@ -5,24 +5,24 @@ import 'auth_service.dart';
 import 'fake_auth_service.dart';
 import 'fake_backend.dart';
 import 'fake_menu_service.dart';
+import 'fake_notification_service.dart';
 import 'fake_order_service.dart';
 import 'fake_stats_service.dart';
 import 'fake_ticket_service.dart';
 import 'fake_wallet_service.dart';
-import 'fake_notification_service.dart';
 import 'firebase_auth_service.dart';
 import 'firestore_menu_service.dart';
+import 'firestore_notification_service.dart';
 import 'firestore_order_service.dart';
 import 'firestore_stats_service.dart';
 import 'firestore_ticket_service.dart';
 import 'firestore_wallet_service.dart';
-import 'firestore_notification_service.dart';
 import 'menu_service.dart';
+import 'notification_service.dart';
 import 'order_service.dart';
 import 'stats_service.dart';
 import 'ticket_service.dart';
 import 'wallet_service.dart';
-import 'notification_service.dart';
 
 /// Conteneur des services, créé une seule fois dans `main()`.
 class AppServices {

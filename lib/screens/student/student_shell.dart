@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../models/user_model.dart';
 import '../../services/menu_service.dart';
+import '../auth/profile_screen.dart';
 import 'order_history_screen.dart';
 import 'student_home_screen.dart';
 import 'week_menu_screen.dart';
-import '../auth/profile_screen.dart';
 
 /// Espace étudiant : accueil, menus de la semaine, historique des commandes.
 class StudentShell extends StatefulWidget {

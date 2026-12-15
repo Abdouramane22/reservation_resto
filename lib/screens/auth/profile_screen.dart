@@ -7,8 +7,8 @@ import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
-import '../../widgets/common_widgets.dart';
 import '../../widgets/abinci_brand.dart';
+import '../../widgets/common_widgets.dart';
 import '../student/recharge_history_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -140,7 +140,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         IconButton(
                           tooltip: 'Copier l’identifiant',
                           onPressed: () async {
-                            await Clipboard.setData(ClipboardData(text: user.uid));
+                            await Clipboard.setData(
+                              ClipboardData(text: user.uid),
+                            );
                             if (context.mounted) {
                               showSnack(context, 'Identifiant copié.');
                             }
@@ -150,7 +152,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     if (user.role == UserRole.student)
-                      InfoRow(label: 'Solde disponible', value: '${user.solde} FCFA'),
+                      InfoRow(
+                        label: 'Solde disponible',
+                        value: '${user.solde} FCFA',
+                      ),
                   ],
                 ),
               ),

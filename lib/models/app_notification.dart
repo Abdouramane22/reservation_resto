@@ -27,7 +27,9 @@ class AppNotification {
         title: map['title'] as String? ?? '',
         body: map['body'] as String? ?? '',
         category: map['category'] as String? ?? 'info',
-        createdAt: readDate(map['createdAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        createdAt:
+            readDate(map['createdAt']) ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         read: map['lu'] as bool? ?? false,
         destinationType: map['destinationType'] as String?,
         destinationId: map['destinationId'] as String?,

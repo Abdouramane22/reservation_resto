@@ -26,12 +26,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (!item.read) await _service.marquerLue(item.id);
       if (!mounted) return;
       final Widget? destination = switch (item.destinationType) {
-        'ticket' when item.destinationId != null => TicketQrScreen(ticketId: item.destinationId!),
+        'ticket' when item.destinationId != null =>
+          TicketQrScreen(ticketId: item.destinationId!),
         'recharges' => const RechargeHistoryScreen(),
         _ => null,
       };
       if (destination != null) {
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => destination));
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => destination),
+        );
       }
     } catch (e) {
       if (mounted) showSnack(context, userMessage(e), error: true);
@@ -74,13 +77,33 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: ListTile(
               onTap: () => _open(item),
               leading: CircleAvatar(
-                backgroundColor: item.read ? AppColors.surface : AppColors.primary.withValues(alpha: .10),
-                child: Icon(item.category == 'order' ? Icons.restaurant_outlined : Icons.notifications_outlined,
-                  color: item.read ? AppColors.muted : AppColors.primary),
+                backgroundColor: item.read
+                    ? AppColors.surface
+                    : AppColors.primary.withValues(alpha: .10),
+                child: Icon(
+                  item.category == 'order'
+                      ? Icons.restaurant_outlined
+                      : Icons.notifications_outlined,
+                  color: item.read ? AppColors.muted : AppColors.primary,
+                ),
               ),
-              title: Text(item.title, style: TextStyle(fontWeight: item.read ? FontWeight.w500 : FontWeight.w700)),
-              subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(item.body)),
-              trailing: item.read ? null : const Icon(Icons.circle, size: 9, color: AppColors.primary),
+              title: Text(
+                item.title,
+                style: TextStyle(
+                  fontWeight: item.read ? FontWeight.w500 : FontWeight.w700,
+                ),
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(item.body),
+              ),
+              trailing: item.read
+                  ? null
+                  : const Icon(
+                      Icons.circle,
+                      size: 9,
+                      color: AppColors.primary,
+                    ),
             ),
           );
         },
@@ -102,9 +125,15 @@ class NotificationButton extends StatelessWidget {
         return IconButton(
           tooltip: 'Notifications',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => const NotificationsScreen(),
+            ),
           ),
-          icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_outlined)),
+          icon: Badge(
+            isLabelVisible: unread > 0,
+            label: Text('$unread'),
+            child: const Icon(Icons.notifications_outlined),
+          ),
         );
       },
     );

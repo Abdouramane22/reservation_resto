@@ -9,13 +9,13 @@ import '../../models/daily_stats.dart';
 import '../../models/user_model.dart';
 import '../../services/stats_service.dart';
 import '../../widgets/common_widgets.dart';
+import '../auth/profile_screen.dart';
+import '../shared/notifications_screen.dart';
 import 'menu_management_screen.dart';
+import 'orders_screen.dart';
 import 'recharges_history_screen.dart';
 import 'statistics_screen.dart';
 import 'students_screen.dart';
-import '../auth/profile_screen.dart';
-import '../shared/notifications_screen.dart';
-import 'orders_screen.dart';
 
 /// Tableau de bord du gérant (maquette 11).
 class ManagerHomeScreen extends StatefulWidget {

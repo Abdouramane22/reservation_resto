@@ -55,10 +55,19 @@ void main() {
       await auth.connecter('etudiant@test.com', '123456');
       await auth.modifierNom('  Aïssa Amadou  ');
       expect(auth.utilisateurCourant?.nom, 'Aïssa Amadou');
-      await expectLater(auth.modifierNom('   '), throwsA(_code(AppErrorCode.invalidInput)));
-      await expectLater(auth.modifierNom('x' * 81), throwsA(_code(AppErrorCode.invalidInput)));
+      await expectLater(
+        auth.modifierNom('   '),
+        throwsA(_code(AppErrorCode.invalidInput)),
+      );
+      await expectLater(
+        auth.modifierNom('x' * 81),
+        throwsA(_code(AppErrorCode.invalidInput)),
+      );
       await auth.deconnecter();
-      await expectLater(auth.modifierNom('Nom'), throwsA(_code(AppErrorCode.unauthenticated)));
+      await expectLater(
+        auth.modifierNom('Nom'),
+        throwsA(_code(AppErrorCode.unauthenticated)),
+      );
     });
 
     test(
