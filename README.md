@@ -62,6 +62,7 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 - [`docs/INTEGRATION_CONTRACTS.md`](docs/INTEGRATION_CONTRACTS.md) — contrat entre l'interface et la logique métier
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — architecture, modèle de données, transactions, sécurité, limites
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — palette, composants communs et règles d'interface ABINCI
 - [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) — connecter l'application à votre projet Firebase
 - [`docs/TESTING.md`](docs/TESTING.md) — exécuter les tests, recette manuelle
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — générer l'APK signé
@@ -71,12 +72,12 @@ docs/          INTEGRATION_CONTRACTS · ARCHITECTURE · FIREBASE_SETUP · TESTIN
 
 | Statut | Éléments |
 |---|---|
-| **Présent dans le dépôt, validation CI requise** | tests Dart, tests widgets, services Firebase et fakes, règles Firestore et tests Emulator Suite |
-| **Non validé dans l'environnement de travail actuel** | `flutter analyze`, `flutter test`, build APK, tests Firebase Emulator. Ne considérer le dépôt comme validé qu'après une CI verte. |
-| **Volontairement hors périmètre** | annulation / remboursement de commande (statuts prévus dans les modèles, pas d'écran), expiration des tickets, Cloud Functions, notifications |
+| **Vérifié localement dans cette session** | `npm run check:config`, Emulator Suite : 55 tests Firestore réussis |
+| **Non vérifié dans cette session** | `flutter pub get`, `dart format`, `flutter analyze`, `flutter test`, compilation APK et statut GitHub Actions. Flutter/Dart ne sont pas présents et l'accès à l'API GitHub est indisponible. |
+| **Fonctions non disponibles** | écran profil dédié, notifications, réservation distincte de la commande, annulation / remboursement (statuts prévus, pas de parcours), expiration des tickets, Cloud Functions |
 
-> La configuration CI est dans `.github/workflows/ci.yml`. Les résultats disponibles sont ceux affichés
-> dans l'onglet **Actions** du dépôt ; aucun résultat GitHub Actions n'est présumé ici.
+> La configuration CI est dans `.github/workflows/ci.yml`. Aucun résultat GitHub Actions n'est présumé sans
+> lecture de l'exécution correspondante dans l'onglet **Actions** du dépôt.
 
 ## Identité visuelle et authentification
 

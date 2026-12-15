@@ -47,11 +47,11 @@ Firestore, mettez à jour le test correspondant.
 
 | Vérification | Résultat |
 |---|---|
-| Flutter format/analyze/tests/build | Résultats à consulter dans Actions ; pas exécutés sur l'hôte de développement |
-| Node.js / npm | Non disponibles dans l'environnement courant (`node` introuvable) |
-| Dépendances Firebase et scripts npm | Non exécutés dans l'environnement courant |
-| Syntaxe JSON / configuration Firebase | À vérifier par `npm run check:config` en CI |
-| `npm run test:rules` | Non exécuté dans l'environnement courant ; à vérifier dans GitHub Actions |
+| Flutter format/analyze/tests/build | Non exécutés : Flutter et Dart absents de cet environnement |
+| Node.js / npm | Node v22.23.2 et npm 10.9.8 via NVM ; chemin ajouté uniquement aux commandes, aucun réglage système modifié |
+| `npm run check:config` | Réussi localement |
+| `npm run test:rules` | Réussi sur Firestore Emulator : 55 tests, 0 échec. L'émulateur a dû être lancé hors du bac à sable car celui-ci interdisait les ports loopback. |
+| Statut GitHub Actions | Non consulté : jeton `gh` invalide et API GitHub inaccessible depuis cet environnement |
 | Services Firebase contre un vrai Firestore / Auth | Non couverts : les tests automatisés utilisent l'émulateur |
 
 ## 4. Recette manuelle de bout en bout (émulateur ou projet réel)

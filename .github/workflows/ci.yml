@@ -4,8 +4,9 @@ on:
   pull_request:
     branches: [main, feat/logic]
   push:
-    branches: [main, feat/logic]
+    branches: [main, 'feat/**']
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
