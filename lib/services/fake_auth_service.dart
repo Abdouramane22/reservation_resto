@@ -62,4 +62,18 @@ class FakeAuthService implements AuthService {
     await backend.wait();
     if (!email.contains('@')) throw AppException.invalidEmail();
   }
+
+  @override
+  Future<void> modifierNom(String nom) async {
+    final user = backend.session.value;
+    if (user == null) throw AppException.unauthenticated();
+    final normalized = nom.trim();
+    if (normalized.isEmpty || normalized.length > 80) {
+      throw AppException.invalidInput(
+        'Le nom complet doit contenir entre 1 et 80 caractères.',
+      );
+    }
+    await backend.wait();
+    backend.saveUser(user.copyWith(nom: normalized));
+  }
 }

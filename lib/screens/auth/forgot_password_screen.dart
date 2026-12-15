@@ -10,11 +10,13 @@ import '../../widgets/common_widgets.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   final AuthService authService;
   final String initialEmail;
+  final String returnLabel;
 
   const ForgotPasswordScreen({
     super.key,
     required this.authService,
     this.initialEmail = '',
+    this.returnLabel = 'Retour à la connexion',
   });
 
   @override
@@ -94,7 +96,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       OutlinedButton.icon(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.arrow_back),
-                        label: const Text('Retour à la connexion'),
+                        label: Text(widget.returnLabel),
                       ),
                     ] else ...[
                       TextFormField(

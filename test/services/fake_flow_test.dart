@@ -51,6 +51,16 @@ void main() {
       );
     });
 
+    test('le profil peut modifier uniquement son nom affiché', () async {
+      await auth.connecter('etudiant@test.com', '123456');
+      await auth.modifierNom('  Aïssa Amadou  ');
+      expect(auth.utilisateurCourant?.nom, 'Aïssa Amadou');
+      await expectLater(auth.modifierNom('   '), throwsA(_code(AppErrorCode.invalidInput)));
+      await expectLater(auth.modifierNom('x' * 81), throwsA(_code(AppErrorCode.invalidInput)));
+      await auth.deconnecter();
+      await expectLater(auth.modifierNom('Nom'), throwsA(_code(AppErrorCode.unauthenticated)));
+    });
+
     test(
       'l\'inscription crée toujours un étudiant avec un solde nul',
       () async {

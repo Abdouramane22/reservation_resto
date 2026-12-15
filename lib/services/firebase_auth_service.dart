@@ -159,4 +159,21 @@ class FirebaseAuthService implements AuthService {
       () => _auth.sendPasswordResetEmail(email: email.trim()),
     );
   }
+
+  @override
+  Future<void> modifierNom(String nom) {
+    final currentUser = _auth.currentUser;
+    if (currentUser == null) throw AppException.unauthenticated();
+    final normalized = nom.trim();
+    if (normalized.isEmpty || normalized.length > 80) {
+      throw AppException.invalidInput(
+        'Le nom complet doit contenir entre 1 et 80 caractères.',
+      );
+    }
+    return NetworkGuard.run(() async {
+      await _db.collection(FirestorePaths.users).doc(currentUser.uid).update({
+        'nom': normalized,
+      });
+    });
+  }
 }
