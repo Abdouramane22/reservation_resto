@@ -13,6 +13,9 @@ import 'menu_management_screen.dart';
 import 'recharges_history_screen.dart';
 import 'statistics_screen.dart';
 import 'students_screen.dart';
+import '../auth/profile_screen.dart';
+import '../shared/notifications_screen.dart';
+import 'orders_screen.dart';
 
 /// Tableau de bord du gérant (maquette 11).
 class ManagerHomeScreen extends StatefulWidget {
@@ -79,6 +82,12 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
       appBar: AppBar(
         title: const AbinciAppBarTitle(suffix: 'Gérant'),
         actions: [
+          const NotificationButton(),
+          IconButton(
+            tooltip: 'Mon profil',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => _open(ProfileScreen(onLogout: widget.onLogout)),
+          ),
           IconButton(
             tooltip: 'Se déconnecter',
             icon: const Icon(Icons.logout),
@@ -160,6 +169,12 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
+          ToolTile(
+            icon: Icons.receipt_long_outlined,
+            title: 'Commandes et tickets',
+            subtitle: 'Consulter les commandes récentes et leurs tickets',
+            onTap: () => _open(const ManagerOrdersScreen()),
+          ),
           ToolTile(
             icon: Icons.restaurant_menu,
             title: 'Gestion des menus',

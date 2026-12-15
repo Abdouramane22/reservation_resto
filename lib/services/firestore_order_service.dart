@@ -159,6 +159,20 @@ class FirestoreOrderService implements OrderService {
   }
 
   @override
+  Stream<List<OrderModel>> commandesGestion({int limite = 100}) {
+    if (_auth.currentUser == null) {
+      return Stream<List<OrderModel>>.error(AppException.unauthenticated());
+    }
+    return mapStreamErrors(
+      _db.collection(FirestorePaths.commandes)
+          .orderBy('dateCommande', descending: true)
+          .limit(limite)
+          .snapshots()
+          .map((snap) => snap.docs.map((d) => OrderModel.fromMap(d.id, d.data())).toList()),
+    );
+  }
+
+  @override
   Stream<TicketModel?> ticket(String ticketId) {
     return mapStreamErrors(
       _db.collection(FirestorePaths.tickets).doc(ticketId).snapshots().map((
